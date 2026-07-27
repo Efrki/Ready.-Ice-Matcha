@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Каталог — Ready. Matcha Ice</title>
-  <meta name="description" content="Каталог замороженных кубиков матчи Ready. Matcha Ice: Classic, Premium Ceremonial, Latte Blend." />
+  <meta name="description" content="Каталог замороженных кубиков Ready. Matcha Ice: Матча и Кофе-матча. Составы, упаковка, хранение, цены." />
+  <!-- Выбранная линейка проставляется до отрисовки, иначе страница мигнёт зелёным -->
+  <script>try{document.documentElement.setAttribute("data-line",localStorage.getItem("readyice2_line")==="coffee"?"coffee":"matcha")}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@800;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -33,68 +35,52 @@
   <section class="page-hero">
     <div class="wrap">
       <div class="breadcrumb"><a href="index.html">Главная</a> — Каталог</div>
-      <span class="label label--accent">Три сорта · доставка по России</span>
+      <span class="label label--accent">Два вкуса · доставка по России</span>
       <h1 class="display">Каталог</h1>
     </div>
   </section>
 
-  <!-- Каталог: editorial-список -->
+  <!-- Каталог: editorial-список. Обе линейки видны всегда — переключатель
+       выше меняет подачу и витрину, но не прячет товар. -->
   <section class="section">
     <div class="wrap">
       <div class="product-row reveal">
         <div class="thumb">
-          <img src="img/row-1.jpg" alt="Кубик матчи Classic" />
+          <img src="img/row-matcha.jpg" alt="Кубик матчи Ready. во всплеске зелёного чая" />
           <span class="idx">01</span>
         </div>
         <div>
-          <h3>Classic</h3>
-          <div class="meta">Ежедневная матча · 200 г · 9 кубиков</div>
+          <h3>Матча <span class="tag-premium">Хит продаж</span></h3>
+          <div class="meta">Первый сбор · grade A · 9 кубиков · 3 блистера</div>
         </div>
         <div class="legal">
-          <b>Состав:</b> японская матча, питьевая вода.<br />
+          <b>Состав:</b> японская церемониальная матча первого сбора, питьевая вода.<br />
+          <b>Упаковка:</b> 3 блистера по 3, кубик ≈3 см<br />
           <b>Хранение:</b> −18°C, 12 мес. · <b>Возврат:</b> 7 дней
         </div>
         <div class="buy">
           <div class="price">690 ₽</div>
-          <button class="btn btn--dark" type="button" data-add data-id="classic" data-name="Classic" data-price="690" data-img="img/row-1.jpg">В корзину</button>
+          <button class="btn btn--dark" type="button" data-add data-id="matcha" data-name="Матча" data-price="690" data-img="img/row-matcha.jpg">В корзину</button>
         </div>
       </div>
 
       <div class="product-row reveal">
         <div class="thumb">
-          <img src="img/row-2.jpg" alt="Кубик матчи Premium Ceremonial" />
+          <img src="img/row-coffee.jpg" alt="Кубик кофе-матчи Ready. во всплеске кофе" />
           <span class="idx">02</span>
         </div>
         <div>
-          <h3>Premium Ceremonial <span class="tag-premium">Хит продаж</span></h3>
-          <div class="meta">Первый сбор · grade A · 200 г · 9 кубиков</div>
+          <h3>Кофе-матча</h3>
+          <div class="meta">Для молока и айс-латте · 9 кубиков · 3 блистера</div>
         </div>
         <div class="legal">
-          <b>Состав:</b> церемониальная матча первого сбора, питьевая вода.<br />
-          <b>Хранение:</b> −18°C, 12 мес. · <b>Возврат:</b> 7 дней
-        </div>
-        <div class="buy">
-          <div class="price">990 ₽</div>
-          <button class="btn btn--dark" type="button" data-add data-id="premium" data-name="Premium Ceremonial" data-price="990" data-img="img/row-2.jpg">В корзину</button>
-        </div>
-      </div>
-
-      <div class="product-row reveal">
-        <div class="thumb">
-          <img src="img/row-3.jpg" alt="Кубик матчи Latte Blend" />
-          <span class="idx">03</span>
-        </div>
-        <div>
-          <h3>Latte Blend</h3>
-          <div class="meta">Для молока и растительных основ · 200 г · 9 кубиков</div>
-        </div>
-        <div class="legal">
-          <b>Состав:</b> японская матча, инулин, питьевая вода.<br />
+          <b>Состав:</b> японская матча, кофе (арабика), питьевая вода.<br />
+          <b>Упаковка:</b> 3 блистера по 3, кубик ≈3 см<br />
           <b>Хранение:</b> −18°C, 12 мес. · <b>Возврат:</b> 7 дней
         </div>
         <div class="buy">
           <div class="price">790 ₽</div>
-          <button class="btn btn--dark" type="button" data-add data-id="latte" data-name="Latte Blend" data-price="790" data-img="img/row-3.jpg">В корзину</button>
+          <button class="btn btn--dark" type="button" data-add data-id="coffee" data-name="Кофе-матча" data-price="790" data-img="img/row-coffee.jpg">В корзину</button>
         </div>
       </div>
     </div>
@@ -104,18 +90,26 @@
   <section class="section" style="padding-top:0;">
     <div class="wrap">
       <span class="label label--accent">Витрина</span>
-      <h2 class="display" style="font-size:clamp(34px,5vw,56px);margin-bottom:40px;">Крупным планом</h2>
+      <h2 class="display" style="font-size:clamp(34px,5vw,56px);margin-bottom:20px;">Крупным планом</h2>
+      <!-- Переключатель стоит здесь, а не под H1: под заголовком каталога он читался бы
+           как фильтр товаров, хотя ассортимент не меняет. Здесь он рядом с тем,
+           чем реально управляет. -->
+      <div class="line-switch line-switch--standalone" role="group" aria-label="Кадры какой линейки показать">
+        <button type="button" data-line-set="matcha" aria-pressed="true">Матча</button>
+        <button type="button" data-line-set="coffee" aria-pressed="false">Кофе-матча</button>
+      </div>
+      <!-- Витрина следует за выбранной линейкой — это атмосферный блок, не ассортимент -->
       <div class="gallery-row">
         <figure class="gallery-item reveal">
-          <button type="button" aria-label="Открыть кадр 1"><img src="img/gallery-1.jpg" alt="Падающий кубик матчи с брызгами" /></button>
+          <button type="button" aria-label="Открыть кадр 1"><img data-line-img src="img/gallery-1.jpg" alt="Падающий кубик матчи с брызгами" data-src-matcha="img/gallery-1.jpg" data-alt-matcha="Падающий кубик матчи с брызгами" data-src-coffee="img/gallery-c1.jpg" data-alt-coffee="Кубик кофе-матчи на разлитом кофе" /></button>
           <figcaption class="label">Кадр 01 — падение</figcaption>
         </figure>
         <figure class="gallery-item reveal">
-          <button type="button" aria-label="Открыть кадр 2"><img src="img/gallery-2.jpg" alt="Кубик матчи в луже матчи" /></button>
+          <button type="button" aria-label="Открыть кадр 2"><img data-line-img src="img/gallery-2.jpg" alt="Кубик матчи в луже матчи" data-src-matcha="img/gallery-2.jpg" data-alt-matcha="Кубик матчи в луже матчи" data-src-coffee="img/gallery-c2.jpg" data-alt-coffee="Кубик кофе-матчи в кофейной луже" /></button>
           <figcaption class="label">Кадр 02 — покой</figcaption>
         </figure>
         <figure class="gallery-item reveal">
-          <button type="button" aria-label="Открыть кадр 3"><img src="img/gallery-3.jpg" alt="Кубик матчи крупным планом во всплеске" /></button>
+          <button type="button" aria-label="Открыть кадр 3"><img data-line-img src="img/gallery-3.jpg" alt="Кубик матчи крупным планом во всплеске" data-src-matcha="img/gallery-3.jpg" data-alt-matcha="Кубик матчи крупным планом во всплеске" data-src-coffee="img/gallery-c3.jpg" data-alt-coffee="Кубик кофе-матчи крупным планом" /></button>
           <figcaption class="label">Кадр 03 — всплеск</figcaption>
         </figure>
       </div>
@@ -127,7 +121,7 @@
     <div class="wrap">
       <div class="footer-grid">
         <div>
-          <div class="brand">Ready<span style="color:var(--mocha)">.</span></div>
+          <div class="brand">Ready<span style="color:var(--accent-warm)">.</span></div>
           <p style="max-width:340px;font-size:14px;color:rgba(255,255,255,0.6);">Церемониальная матча, отлитая в лёд. Порционная заморозка, японское сырьё, доставка по России.</p>
         </div>
         <div>

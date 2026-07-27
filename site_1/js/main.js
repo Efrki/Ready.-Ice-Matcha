@@ -12,6 +12,61 @@
     });
   }
 
+  /* ---------- Переключатель линейки: матча / кофе-матча ----------
+     Цвета переключает CSS через html[data-line]. Здесь — только фото,
+     видео, состояние кнопок и запоминание выбора. Сам атрибут ставится
+     инлайн-скриптом в <head>, чтобы страница не мигала зелёным. */
+  var LINE_KEY = "readyice1_line";
+  var reduceMotion =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function getLine() {
+    try {
+      return localStorage.getItem(LINE_KEY) === "coffee" ? "coffee" : "matcha";
+    } catch (e) {
+      return "matcha";
+    }
+  }
+
+  function applyLine(line) {
+    document.documentElement.setAttribute("data-line", line);
+
+    document.querySelectorAll("[data-line-img]").forEach(function (img) {
+      var src = img.getAttribute("data-src-" + line);
+      var alt = img.getAttribute("data-alt-" + line);
+      if (src) img.setAttribute("src", src);
+      if (alt) img.setAttribute("alt", alt);
+    });
+
+    document.querySelectorAll("[data-line-set]").forEach(function (btn) {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-line-set") === line ? "true" : "false");
+    });
+
+    document.querySelectorAll("[data-line-video]").forEach(function (video) {
+      var poster = video.getAttribute("data-poster-" + line);
+      if (poster) video.setAttribute("poster", poster);
+      /* При reduced motion видео не грузим вообще — остаётся статичный постер. */
+      if (reduceMotion) return;
+      /* Если ролика для линейки нет, откатываемся на матчу; если нет и его —
+         остаётся постер, консоль чистая. */
+      var src = video.getAttribute("data-src-" + line) || video.getAttribute("data-src-matcha");
+      if (!src || video.getAttribute("src") === src) return;
+      video.setAttribute("src", src);
+      var playing = video.play();
+      if (playing && playing.catch) playing.catch(function () {});
+    });
+  }
+
+  applyLine(getLine());
+
+  document.querySelectorAll("[data-line-set]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var line = btn.getAttribute("data-line-set");
+      try { localStorage.setItem(LINE_KEY, line); } catch (e) {}
+      applyLine(line);
+    });
+  });
+
   /* ---------- Демо-формы ---------- */
   document.querySelectorAll("form[data-demo]").forEach(function (form) {
     form.addEventListener("submit", function (e) {
@@ -83,7 +138,9 @@
   }
 
   /* ---------- Корзина (демо, localStorage) ---------- */
-  var CART_KEY = "readyice1_cart";
+  /* v2 — линейка сменилась с трёх зелёных SKU на «Матча / Кофе-матча»;
+     старые корзины с classic/premium/latte просто игнорируются. */
+  var CART_KEY = "readyice1_cart_v2";
   function getCart() {
     try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch (e) { return []; }
   }

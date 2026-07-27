@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Личный кабинет — Ready. Matcha Ice</title>
+  <!-- Выбранная линейка проставляется до отрисовки, иначе страница мигнёт зелёным -->
+  <script>try{document.documentElement.setAttribute("data-line",localStorage.getItem("readyice1_line")==="coffee"?"coffee":"matcha")}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet" />
@@ -58,8 +60,8 @@
         <h3>История заказов</h3>
         <table class="data-table">
           <tr><th>№</th><th>Дата</th><th>Состав</th><th>Сумма</th><th>Статус</th></tr>
-          <tr><td>1042</td><td>02.07.2026</td><td>Premium Ceremonial ×2</td><td>1 980 ₽</td><td><span class="status-pill">Доставлен</span></td></tr>
-          <tr><td>1057</td><td>12.07.2026</td><td>Classic ×1 · Latte ×1</td><td>1 480 ₽</td><td><span class="status-pill">В пути</span></td></tr>
+          <tr><td>1042</td><td>02.07.2026</td><td>Матча ×2</td><td>1 380 ₽</td><td><span class="status-pill">Доставлен</span></td></tr>
+          <tr><td>1057</td><td>12.07.2026</td><td>Матча ×1 · Кофе-матча ×1</td><td>1 480 ₽</td><td><span class="status-pill">В пути</span></td></tr>
         </table>
         <p style="font-size:13px;color:rgba(20,51,31,0.6);margin:14px 0 0;">Заказы — демонстрационные данные макета.</p>
       </div>
