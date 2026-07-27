@@ -12,6 +12,83 @@
     });
   }
 
+  /* ---------- Переключатель линейки: матча / кофе-матча ----------
+     Цвета переключает CSS через html[data-line]. Здесь — фото, видео,
+     слайдер сортов, состояние кнопок и запоминание выбора. Сам атрибут
+     ставится инлайн-скриптом в <head>, чтобы страница не мигала зелёным.
+     Слайдер и переключатель — один и тот же контрол: слайд = линейка. */
+  var LINES = ["matcha", "coffee"];
+  var LINE_KEY = "readyice2_line";
+  var reduceMotion =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function getLine() {
+    try {
+      return localStorage.getItem(LINE_KEY) === "coffee" ? "coffee" : "matcha";
+    } catch (e) {
+      return "matcha";
+    }
+  }
+
+  function applyLine(line) {
+    var index = LINES.indexOf(line);
+    if (index < 0) { line = "matcha"; index = 0; }
+    document.documentElement.setAttribute("data-line", line);
+
+    document.querySelectorAll("[data-line-img]").forEach(function (img) {
+      var src = img.getAttribute("data-src-" + line);
+      var alt = img.getAttribute("data-alt-" + line);
+      if (src) img.setAttribute("src", src);
+      if (alt) img.setAttribute("alt", alt);
+    });
+
+    document.querySelectorAll("[data-line-set]").forEach(function (btn) {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-line-set") === line ? "true" : "false");
+    });
+
+    /* Кросс-фейд слайдера сортов — тот же паттерн .active, что был до линейки */
+    document.querySelectorAll(".slide-img").forEach(function (el, i) {
+      el.classList.toggle("active", i === index);
+    });
+    document.querySelectorAll(".slide-info").forEach(function (el, i) {
+      el.classList.toggle("active", i === index);
+    });
+
+    document.querySelectorAll("[data-line-video]").forEach(function (video) {
+      var poster = video.getAttribute("data-poster-" + line);
+      if (poster) video.setAttribute("poster", poster);
+      /* При reduced motion видео не грузим вообще — остаётся статичный постер. */
+      if (reduceMotion) return;
+      /* Если ролика для линейки нет, откатываемся на матчу; если нет и его —
+         остаётся постер, консоль чистая. */
+      var src = video.getAttribute("data-src-" + line) || video.getAttribute("data-src-matcha");
+      if (!src || video.getAttribute("src") === src) return;
+      video.setAttribute("src", src);
+      var playing = video.play();
+      if (playing && playing.catch) playing.catch(function () {});
+    });
+  }
+
+  function setLine(line) {
+    try { localStorage.setItem(LINE_KEY, line); } catch (e) {}
+    applyLine(line);
+  }
+
+  applyLine(getLine());
+
+  document.querySelectorAll("[data-line-set]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      setLine(btn.getAttribute("data-line-set"));
+    });
+  });
+
+  /* Стрелки слайдера просто перекидывают между двумя линейками */
+  document.querySelectorAll("[data-prev], [data-next]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      setLine(getLine() === "matcha" ? "coffee" : "matcha");
+    });
+  });
+
   /* ---------- Демо-формы ---------- */
   document.querySelectorAll("form[data-demo]").forEach(function (form) {
     form.addEventListener("submit", function (e) {
@@ -82,28 +159,10 @@
     });
   }
 
-  /* ---------- Слайдер сортов ---------- */
-  var slider = document.querySelector("[data-slider]");
-  if (slider) {
-    var slides = slider.querySelectorAll(".slide-img");
-    var infos = slider.querySelectorAll(".slide-info");
-    var dots = slider.querySelectorAll(".dot");
-    var idx = 0;
-    var go = function (n) {
-      idx = (n + slides.length) % slides.length;
-      slides.forEach(function (el, i) { el.classList.toggle("active", i === idx); });
-      infos.forEach(function (el, i) { el.classList.toggle("active", i === idx); });
-      dots.forEach(function (el, i) { el.classList.toggle("active", i === idx); });
-    };
-    slider.querySelector("[data-prev]").addEventListener("click", function () { go(idx - 1); });
-    slider.querySelector("[data-next]").addEventListener("click", function () { go(idx + 1); });
-    dots.forEach(function (d) {
-      d.addEventListener("click", function () { go(+d.getAttribute("data-goto")); });
-    });
-  }
-
   /* ---------- Корзина (демо, localStorage) ---------- */
-  var CART_KEY = "readyice2_cart";
+  /* v2 — линейка сменилась с трёх зелёных SKU на «Матча / Кофе-матча»;
+     старые корзины с classic/premium/latte просто игнорируются. */
+  var CART_KEY = "readyice2_cart_v2";
   function getCart() {
     try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch (e) { return []; }
   }

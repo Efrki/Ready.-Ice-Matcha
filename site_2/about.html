@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>О матче — Ready. Matcha Ice</title>
   <meta name="description" content="Почему замороженная матча: церемониальный сорт, порционная заморозка, напиток за 30 секунд." />
+  <!-- Выбранная линейка проставляется до отрисовки, иначе страница мигнёт зелёным -->
+  <script>try{document.documentElement.setAttribute("data-line",localStorage.getItem("readyice2_line")==="coffee"?"coffee":"matcha")}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@800;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -35,6 +37,10 @@
       <div class="breadcrumb"><a href="index.html">Главная</a> — О матче</div>
       <span class="label label--accent">Церемониальный сорт · первый сбор</span>
       <h1 class="display">Ритуал без ритуала</h1>
+      <div class="line-switch line-switch--standalone" role="group" aria-label="Линейка вкусов">
+        <button type="button" data-line-set="matcha" aria-pressed="true">Матча</button>
+        <button type="button" data-line-set="coffee" aria-pressed="false">Кофе-матча</button>
+      </div>
     </div>
   </section>
 
@@ -44,21 +50,42 @@
       <div>
         <span class="label label--accent">История продукта</span>
         <figure class="editorial-figure reveal" style="margin-top:24px;">
-          <img src="img/vortex.jpg" alt="Кубик матчи в крем-водовороте" />
-          <figcaption class="label">Церемониальный сорт · крупный план</figcaption>
+          <img data-line-img
+               src="img/vortex.jpg"
+               alt="Кубик матчи в крем-водовороте"
+               data-src-matcha="img/vortex.jpg"
+               data-alt-matcha="Кубик матчи в крем-водовороте"
+               data-src-coffee="img/vortex-coffee.jpg"
+               data-alt-coffee="Кубик кофе-матчи во всплеске кофе" />
+          <figcaption class="label">
+            <span data-line-text="matcha">Церемониальный сорт · крупный план</span>
+            <span data-line-text="coffee">Кофе на церемониальной матче · крупный план</span>
+          </figcaption>
         </figure>
       </div>
       <div class="body">
         <p>Настоящая матча требует венчика тясэн, сита и точной дозировки. Мы сохранили качество церемониального сорта и убрали всё остальное.</p>
-        <p>Сырьё — тэнча первого сбора из-под тени, перетёртая в мелкую пудру и мгновенно замороженная, чтобы сохранить насыщенный умами и глубокий цвет.</p>
-        <p>Ноль сахара, красителей и консервантов. Только чай и вода — так, как задумано.</p>
+        <p data-line-text="matcha">Сырьё — тэнча первого сбора из-под тени, перетёртая в мелкую пудру и мгновенно замороженная, чтобы сохранить насыщенный умами и глубокий цвет.</p>
+        <p data-line-text="coffee">Сырьё то же — тэнча первого сбора из-под тени. К ней добавляется обжаренный кофе: L-теанин матчи сглаживает кофейную резкость, поэтому вкус получается плотным, но без горечи.</p>
+        <p>Ноль сахара, красителей и консервантов. Девять кубиков — три блистера по три, каждая ячейка запаяна фольгой отдельно, поэтому кубики не смерзаются и не набирают запахов морозилки.</p>
       </div>
     </div>
   </section>
 
-  <!-- Атмосферный градиент-брейк: только градиент и watermark (реф: Dark Gradient Section) -->
+  <!-- Атмосферный градиент-брейк, он же видео-полоса (реф: Dark Gradient Section).
+       Источник ролика ставит js/main.js — пока файла в video/ нет, виден постер. -->
   <div class="gradient-break" aria-hidden="true">
-    <span class="watermark">Matcha</span>
+    <video class="band-video" muted loop playsinline preload="none"
+           poster="img/video-poster-matcha.jpg"
+           data-line-video
+           data-src-matcha="video/cubes-matcha.mp4"
+           data-src-coffee="video/cubes-coffee.mp4"
+           data-poster-matcha="img/video-poster-matcha.jpg"
+           data-poster-coffee="img/video-poster-coffee.jpg"></video>
+    <span class="watermark">
+      <span data-line-text="matcha">Matcha</span>
+      <span data-line-text="coffee">Coffee</span>
+    </span>
   </div>
 
   <!-- Ритуал: три шага -->
@@ -78,12 +105,12 @@
           <p>Холодная вода, молоко или растительный напиток. Для горячего — тёплая основа.</p>
         </div>
         <div class="step reveal">
-          <div class="n">03 — Матча</div>
+          <div class="n">03 — Напиток</div>
           <h3>Размешайте</h3>
           <p>Кубик расходится равномерно, без комков и осадка. Готово.</p>
         </div>
       </div>
-      <p style="margin-top:48px;"><a class="btn btn--dark" href="catalog.html">Выбрать сорт</a></p>
+      <p style="margin-top:48px;"><a class="btn btn--dark" href="catalog.html">Выбрать вкус</a></p>
     </div>
   </section>
 
@@ -92,7 +119,7 @@
     <div class="wrap">
       <div class="footer-grid">
         <div>
-          <div class="brand">Ready<span style="color:var(--mocha)">.</span></div>
+          <div class="brand">Ready<span style="color:var(--accent-warm)">.</span></div>
           <p style="max-width:340px;font-size:14px;color:rgba(255,255,255,0.6);">Церемониальная матча, отлитая в лёд. Порционная заморозка, японское сырьё, доставка по России.</p>
         </div>
         <div>

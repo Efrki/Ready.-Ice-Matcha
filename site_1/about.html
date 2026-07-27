@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>О матче — Ready. Matcha Ice</title>
-  <meta name="description" content="Почему замороженная матча Ready.: церемониальный сорт, порционная заморозка, напиток за 30 секунд без венчика." />
+  <meta name="description" content="Почему замороженная матча Ready.: церемониальный сорт, порционная заморозка в блистерах, напиток за 30 секунд без венчика. Матча и Кофе-матча." />
+  <!-- Выбранная линейка проставляется до отрисовки, иначе страница мигнёт зелёным -->
+  <script>try{document.documentElement.setAttribute("data-line",localStorage.getItem("readyice1_line")==="coffee"?"coffee":"matcha")}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet" />
@@ -35,6 +37,10 @@
       <div class="breadcrumb"><a href="index.html">Главная</a> / О матче</div>
       <p class="eyebrow">Церемониальный сорт · первый сбор</p>
       <h1>Матча без ритуальных хлопот</h1>
+      <div class="line-switch" role="group" aria-label="Линейка вкусов">
+        <button type="button" data-line-set="matcha" aria-pressed="true">Матча</button>
+        <button type="button" data-line-set="coffee" aria-pressed="false">Кофе-матча</button>
+      </div>
     </div>
   </section>
 
@@ -70,10 +76,10 @@
         <div class="feature reveal">
           <div class="ic">📦</div>
           <h3>Порционно</h3>
-          <p>9 кубиков в упаковке по 200 г. Удобно дозировать и брать с собой в поездку.</p>
+          <p>9 кубиков — 3 блистера по 3, каждая ячейка запаяна отдельно. Удобно дозировать и брать с собой в поездку.</p>
         </div>
         <div class="feature reveal">
-          <div class="ic">🚫🍬</div>
+          <div class="ic">🚫</div>
           <h3>Без сахара</h3>
           <p>Ноль добавленного сахара — подходит для осознанного и низкоуглеводного рациона.</p>
         </div>
@@ -108,17 +114,55 @@
     </div>
   </section>
 
+  <!-- Упаковка -->
+  <section class="section section--paper">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Упаковка</p>
+        <h2>Девять кубиков, девять отдельных ячеек</h2>
+        <p>Кубики не смерзаются между собой и не набирают запахов морозилки: каждый лежит в своей запаянной ячейке.</p>
+      </div>
+      <div class="feature-grid">
+        <div class="feature reveal">
+          <div class="ic">🧊</div>
+          <h3>Кубик ≈ 3 см</h3>
+          <p>Одна порция на 200–250 мл напитка. Дозировка отмерена — взвешивать ничего не нужно.</p>
+        </div>
+        <div class="feature reveal">
+          <div class="ic">🗂️</div>
+          <h3>3 блистера по 3</h3>
+          <p>Блистерная полоска 4 × 12 см. Открываете один блистер — остальные шесть кубиков остаются запечатанными.</p>
+        </div>
+        <div class="feature reveal">
+          <div class="ic">🛡️</div>
+          <h3>Майларовый дой-пак</h3>
+          <p>Стоячий пакет 16 × 21 см с фольгированным барьером от света и влаги. Три блистера ложатся внутрь без зазоров.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Фото-акцент + CTA -->
   <section class="section">
     <div class="wrap split">
       <div>
         <p class="eyebrow">Сырьё</p>
-        <h2>Тэнча из-под тени</h2>
-        <p>За три недели до сбора чайные кусты накрывают от солнца — лист накапливает хлорофилл и L-теанин, которые дают матче её глубокий цвет и сливочный умами. Мы перетираем лист в мелкую пудру, взбиваем и мгновенно замораживаем порциями.</p>
+        <h2>
+          <span data-line-text="matcha">Тэнча из-под тени</span>
+          <span data-line-text="coffee">Тэнча плюс обжарка</span>
+        </h2>
+        <p data-line-text="matcha">За три недели до сбора чайные кусты накрывают от солнца — лист накапливает хлорофилл и L-теанин, которые дают матче её глубокий цвет и сливочный умами. Мы перетираем лист в мелкую пудру, взбиваем и мгновенно замораживаем порциями.</p>
+        <p data-line-text="coffee">Основа та же — тэнча из-под тени, перетёртая в мелкую пудру. К ней добавляется обжаренный кофе: L-теанин матчи сглаживает кофейную резкость, поэтому вкус получается плотным, но без горечи. Смесь взбивается и мгновенно замораживается порциями.</p>
         <p style="margin-top:24px;"><a class="btn btn--primary" href="catalog.html">Выбрать набор →</a></p>
       </div>
       <figure class="hero-figure reveal" style="width:min(100%,420px);">
-        <img src="img/gallery-2.jpg" alt="Кубик матчи в крем-водовороте" />
+        <img data-line-img
+             src="img/gallery-2.jpg"
+             alt="Кубик матчи в крем-водовороте"
+             data-src-matcha="img/gallery-2.jpg"
+             data-alt-matcha="Кубик матчи в крем-водовороте"
+             data-src-coffee="img/accent-coffee.jpg"
+             data-alt-coffee="Кубик кофе-матчи на разлитом кофе" />
       </figure>
     </div>
   </section>
@@ -128,7 +172,7 @@
     <div class="wrap">
       <div class="footer-grid">
         <div>
-          <div class="brand">Ready<span style="color:var(--mocha)">.</span></div>
+          <div class="brand">Ready<span style="color:var(--accent-warm)">.</span></div>
           <p style="max-width:320px;font-size:14px;">Замороженные кубики матчи для напитков. Премиальное японское сырьё, порционная заморозка, доставка по России.</p>
         </div>
         <div>

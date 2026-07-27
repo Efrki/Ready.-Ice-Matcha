@@ -13,14 +13,27 @@
   --paper:       #fafaf7; /* почти-белый — поверхности карточек */
   --ink:         #14331f; /* глубокий зелёно-чёрный — основной текст */
 
-  /* Производные оттенки для флейворов карточек (на базе матчи) */
-  --card-classic: #e4efd8;
-  --card-premium: #d6ead9;
-  --card-latte:   #efe6d4;
+  /* Плашки под карточками товаров — по одной на вкус, не зависят от темы:
+     обе карточки видны в каталоге одновременно. */
+  --card-matcha: #d6ead9;
+  --card-coffee: #e6d6bd; /* заметно глубже кофейного холста, иначе плашка сливается с фоном */
+
+  /* --------------------------------------------------------------------
+     Акцентный слой. Всё, что «красит» интерфейс, ходит через эти четыре
+     токена — переключение линейки меняет только их.
+     -------------------------------------------------------------------- */
+  --accent-deep:  var(--forest-deep); /* заголовки, тёмные секции */
+  --accent:       var(--matcha);      /* кнопки, ссылки, CTA */
+  --accent-soft:  var(--mint);        /* washes, теги, плашки */
+  --accent-tint:  var(--cream);       /* холст страницы */
+  --accent-warm:  var(--mocha);       /* редкий контрастный акцент: eyebrow, бейдж, точка в логотипе */
+  --canvas-glass: rgba(236, 239, 224, 0.9); /* липкая шапка поверх холста */
+  --veil: 20, 51, 31; /* RGB тёмной вуали: видео-полоса, лайтбокс */
+  --ink-line: var(--ink); /* тон тёмной массы: футер, cookie-баннер */
+  --shadow-cta:   0 0 0 6px rgba(52, 149, 82, 0.15);
 
   --hairline: rgba(20, 51, 31, 0.12);
   --shadow-soft: 0 18px 40px -24px rgba(20, 51, 31, 0.45);
-  --shadow-cta: 0 0 0 6px rgba(52, 149, 82, 0.15);
 
   --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
   --font-sans: "Inter", -apple-system, "Segoe UI", Roboto, system-ui, sans-serif;
@@ -28,6 +41,21 @@
   --radius-card: 16px;
   --radius-pill: 999px;
   --wrap: 1180px;
+}
+
+/* Кофейная линейка. Рамп снят с рендеров из assets/ и повторяет структуру
+   светлот зелёного, поэтому контраст нигде не меняется. Тёплым акцентом
+   становится зелёный — зеркально тому, как в матче им был мокко. */
+html[data-line="coffee"] {
+  --accent-deep:  #3b2314; /* тёмная обжарка */
+  --accent:       #6d3b07; /* = --mocha, уже в фирменной палитре */
+  --accent-soft:  #e4d2b8; /* crema */
+  --accent-tint:  #efe7d6; /* тёплый кремовый холст */
+  --accent-warm:  #2f6b3c; /* зелёный уходит в редкий акцент */
+  --canvas-glass: rgba(239, 231, 214, 0.9);
+  --veil: 44, 26, 14;
+  --ink-line: #211408;
+  --shadow-cta:   0 0 0 6px rgba(109, 59, 7, 0.15);
 }
 
 *,
@@ -40,7 +68,7 @@ body {
   margin: 0;
   font-family: var(--font-sans);
   color: var(--ink);
-  background: var(--cream);
+  background: var(--accent-tint);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden; /* защита от горизонтального скролла на узких экранах */
@@ -48,12 +76,12 @@ body {
 
 img { max-width: 100%; display: block; }
 
-a { color: var(--matcha); text-decoration: none; }
+a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 
 h1, h2, h3 {
   font-family: var(--font-display);
-  color: var(--forest-deep);
+  color: var(--accent-deep);
   line-height: 1.05;
   margin: 0 0 0.4em;
   font-weight: 800;
@@ -68,7 +96,7 @@ h1, h2, h3 {
 }
 
 .section { padding: 88px 0; }
-.section--tint { background: var(--mint); }
+.section--tint { background: var(--accent-soft); }
 .section--paper { background: var(--paper); }
 
 .eyebrow {
@@ -77,7 +105,7 @@ h1, h2, h3 {
   letter-spacing: 0.18em;
   font-size: 12px;
   font-weight: 700;
-  color: var(--mocha);
+  color: var(--accent-warm);
   margin: 0 0 14px;
 }
 
@@ -102,18 +130,18 @@ h1, h2, h3 {
   text-decoration: none;
 }
 .btn:hover { text-decoration: none; transform: translateY(-2px); }
-.btn--primary { background: var(--matcha); color: var(--paper); box-shadow: var(--shadow-cta); }
-.btn--primary:hover { background: var(--forest-deep); }
-.btn--ghost { background: transparent; color: var(--forest-deep); border-color: var(--forest-deep); }
-.btn--ghost:hover { background: var(--forest-deep); color: var(--paper); }
-.btn--light { background: var(--paper); color: var(--forest-deep); }
+.btn--primary { background: var(--accent); color: var(--paper); box-shadow: var(--shadow-cta); }
+.btn--primary:hover { background: var(--accent-deep); }
+.btn--ghost { background: transparent; color: var(--accent-deep); border-color: var(--accent-deep); }
+.btn--ghost:hover { background: var(--accent-deep); color: var(--paper); }
+.btn--light { background: var(--paper); color: var(--accent-deep); }
 
 /* ---------- Header ---------- */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(236, 239, 224, 0.9);
+  background: var(--canvas-glass);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--hairline);
 }
@@ -127,23 +155,23 @@ h1, h2, h3 {
   font-family: var(--font-display);
   font-weight: 900;
   font-size: 24px;
-  color: var(--forest-deep);
+  color: var(--accent-deep);
   letter-spacing: -0.01em;
 }
-.brand span { color: var(--mocha); }
+.brand span { color: var(--accent-warm); }
 .nav-links { display: flex; align-items: center; gap: 30px; list-style: none; margin: 0; padding: 0; }
 .nav-links a {
   color: var(--ink);
   font-weight: 600;
   font-size: 15px;
 }
-.nav-links a:hover { color: var(--matcha); text-decoration: none; }
+.nav-links a:hover { color: var(--accent); text-decoration: none; }
 .nav-actions { display: flex; align-items: center; gap: 16px; }
 .cart-btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: var(--forest-deep);
+  background: var(--accent-deep);
   color: var(--paper);
   border-radius: var(--radius-pill);
   padding: 9px 18px;
@@ -153,7 +181,7 @@ h1, h2, h3 {
   cursor: pointer;
   text-decoration: none;
 }
-a.cart-btn:hover { text-decoration: none; background: var(--matcha); color: var(--paper); }
+a.cart-btn:hover { text-decoration: none; background: var(--accent); color: var(--paper); }
 .burger {
   display: none;
   background: none;
@@ -165,12 +193,12 @@ a.cart-btn:hover { text-decoration: none; background: var(--matcha); color: var(
   justify-content: center;
   gap: 5px;
 }
-.burger span { display: block; height: 2px; background: var(--forest-deep); border-radius: 2px; }
+.burger span { display: block; height: 2px; background: var(--accent-deep); border-radius: 2px; }
 
 /* ---------- Hero: мятная inset-панель — «постер, пришпиленный к крему» ---------- */
 .hero { padding: 48px 0 80px; overflow: hidden; }
 .hero-panel {
-  background: var(--mint);
+  background: var(--accent-soft);
   border-radius: 24px;
   padding: clamp(28px, 5vw, 64px);
   display: grid;
@@ -184,8 +212,8 @@ a.cart-btn:hover { text-decoration: none; background: var(--matcha); color: var(
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: var(--mint);
-  color: var(--forest-deep);
+  background: var(--accent-soft);
+  color: var(--accent-deep);
   border-radius: var(--radius-pill);
   padding: 6px 14px;
   font-size: 13px;
@@ -195,7 +223,7 @@ a.cart-btn:hover { text-decoration: none; background: var(--matcha); color: var(
   font-size: clamp(36px, 7vw, 78px);
   letter-spacing: -0.02em;
 }
-.hero h1 .dot { color: var(--mocha); }
+.hero h1 .dot { color: var(--accent-warm); }
 .hero-sub {
   font-size: 20px;
   color: rgba(20, 51, 31, 0.8);
@@ -215,12 +243,12 @@ a.cart-btn:hover { text-decoration: none; background: var(--matcha); color: var(
 }
 .hero-figure img { width: 100%; height: 100%; object-fit: cover; }
 .hero-stats { display: flex; gap: 34px; margin-top: 40px; }
-.hero-stats .num { font-family: var(--font-display); font-weight: 800; font-size: 34px; color: var(--forest-deep); }
+.hero-stats .num { font-family: var(--font-display); font-weight: 800; font-size: 34px; color: var(--accent-deep); }
 .hero-stats .lbl { font-size: 13px; color: rgba(20, 51, 31, 0.7); }
 
 /* ---------- Marquee ---------- */
 .marquee {
-  background: var(--forest-deep);
+  background: var(--accent-deep);
   color: var(--paper);
   overflow: hidden;
   white-space: nowrap;
@@ -228,11 +256,96 @@ a.cart-btn:hover { text-decoration: none; background: var(--matcha); color: var(
 }
 .marquee-track { display: inline-flex; gap: 40px; animation: slide 22s linear infinite; }
 .marquee span { font-weight: 700; letter-spacing: 0.05em; font-size: 15px; }
-.marquee span::after { content: "•"; margin-left: 40px; color: var(--mint); }
+.marquee span::after { content: "•"; margin-left: 40px; color: var(--accent-soft); }
 @keyframes slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* ---------- Переключатель линейки ---------- */
+/* Показываем только копирайт активной линейки. Обе версии лежат в разметке,
+   поэтому текст доступен поиску и не мигает при переключении. */
+html[data-line="matcha"] [data-line-text="coffee"],
+html[data-line="coffee"] [data-line-text="matcha"] { display: none; }
+
+.line-switch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--paper);
+  border-radius: var(--radius-pill);
+  margin-bottom: 20px;
+}
+.line-switch button {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent-deep);
+  background: none;
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: 8px 18px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.line-switch button:hover { background: var(--accent-soft); }
+.line-switch button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--paper);
+}
+/* В центрированном .section-head (витрина каталога) */
+.line-switch--center { margin: 20px auto 0; border: 1px solid var(--hairline); }
+
+/* ---------- Видео-полоса ---------- */
+.video-band {
+  position: relative;
+  height: clamp(320px, 45vh, 520px);
+  overflow: hidden;
+  background: rgb(var(--veil));
+}
+.band-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Тёмная вуаль, чтобы подпись читалась на любом кадре */
+.video-band::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(var(--veil), 0.15), rgba(var(--veil), 0.5));
+}
+.video-band .band-caption {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  padding: 0 24px;
+  color: #fff;
+  pointer-events: none;
+}
+.video-band .band-caption h2 {
+  color: #fff;
+  font-size: clamp(30px, 6vw, 68px);
+  margin: 0;
+}
+.video-band .band-caption p {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.82);
+}
 
 /* ---------- Product cards ---------- */
 .products-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+/* Линейка из двух вкусов — держим карточки крупными и по центру полосы */
+.products-grid--pair { grid-template-columns: repeat(2, 1fr); max-width: 820px; margin: 0 auto; }
 /* Карточки плоские (реф: no shadow — цвет сам задаёт границу карты) */
 .card {
   background: var(--paper);
@@ -251,9 +364,8 @@ a.cart-btn:hover { text-decoration: none; background: var(--matcha); color: var(
   justify-content: center;
   position: relative;
 }
-.card-media.classic { background: var(--card-classic); }
-.card-media.premium { background: var(--card-premium); }
-.card-media.latte { background: var(--card-latte); }
+.card-media.matcha { background: var(--card-matcha); }
+.card-media.coffee { background: var(--card-coffee); }
 .card-media img {
   width: 62%;
   aspect-ratio: 1;
@@ -265,7 +377,7 @@ a.cart-btn:hover { text-decoration: none; background: var(--matcha); color: var(
   position: absolute;
   top: 12px;
   left: 12px;
-  background: var(--mocha);
+  background: var(--accent-warm);
   color: #fff;
   font-family: var(--font-sans);
   font-size: 11px;
@@ -281,8 +393,8 @@ a.cart-btn:hover { text-decoration: none; background: var(--matcha); color: var(
 .tag {
   font-size: 12px;
   font-weight: 600;
-  color: var(--forest-deep);
-  background: var(--mint);
+  color: var(--accent-deep);
+  background: var(--accent-soft);
   padding: 3px 10px;
   border-radius: var(--radius-pill);
 }
@@ -297,7 +409,7 @@ a.cart-btn:hover { text-decoration: none; background: var(--matcha); color: var(
 }
 .card-legal b { color: var(--ink); font-weight: 600; }
 .card-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.price { font-family: var(--font-display); font-weight: 800; font-size: 26px; color: var(--forest-deep); }
+.price { font-family: var(--font-display); font-weight: 800; font-size: 26px; color: var(--accent-deep); }
 .price small { font-size: 13px; font-family: var(--font-sans); font-weight: 500; color: rgba(20, 51, 31, 0.6); }
 
 /* ---------- Feature grid ---------- */
@@ -311,7 +423,7 @@ a.cart-btn:hover { text-decoration: none; background: var(--matcha); color: var(
 .feature .ic {
   width: 52px; height: 52px;
   display: flex; align-items: center; justify-content: center;
-  background: var(--mint);
+  background: var(--accent-soft);
   border-radius: 14px;
   font-size: 26px;
   margin-bottom: 16px;
@@ -326,7 +438,7 @@ a.cart-btn:hover { text-decoration: none; background: var(--matcha); color: var(
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 48px;
-  color: var(--matcha);
+  color: var(--accent);
   line-height: 1;
 }
 .step h3 { font-family: var(--font-sans); font-size: 19px; font-weight: 700; color: var(--ink); margin: 8px 0 6px; }
@@ -336,9 +448,9 @@ a.cart-btn:hover { text-decoration: none; background: var(--matcha); color: var(
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
 .info-list { list-style: none; margin: 20px 0 0; padding: 0; }
 .info-list li { padding: 10px 0; border-bottom: 1px solid var(--hairline); display: flex; justify-content: space-between; gap: 16px; font-size: 15px; }
-.info-list li b { color: var(--forest-deep); }
+.info-list li b { color: var(--accent-deep); }
 .card-block {
-  background: var(--forest-deep);
+  background: var(--accent-deep);
   color: var(--paper);
   border-radius: 24px;
   padding: 40px;
@@ -357,7 +469,7 @@ a.cart-btn:hover { text-decoration: none; background: var(--matcha); color: var(
 }
 
 /* ---------- Newsletter ---------- */
-.newsletter { background: var(--forest-deep); color: var(--paper); border-radius: 28px; padding: 56px; text-align: center; }
+.newsletter { background: var(--accent-deep); color: var(--paper); border-radius: 28px; padding: 56px; text-align: center; }
 .newsletter h2 { color: #fff; font-size: clamp(28px, 4vw, 44px); }
 .newsletter p { color: rgba(255, 255, 255, 0.82); max-width: 520px; margin: 0 auto 28px; }
 .subscribe { display: flex; gap: 10px; max-width: 480px; margin: 0 auto; }
@@ -379,13 +491,13 @@ a.cart-btn:hover { text-decoration: none; background: var(--matcha); color: var(
   font-size: 13px;
   color: rgba(255, 255, 255, 0.85);
 }
-.consent a { color: var(--mint); text-decoration: underline; }
+.consent a { color: var(--accent-soft); text-decoration: underline; }
 .consent input { margin-top: 3px; width: 18px; height: 18px; flex-shrink: 0; }
 .form-note { font-size: 13px; margin-top: 14px; min-height: 18px; font-weight: 600; }
-.form-note.ok { color: var(--mint); }
+.form-note.ok { color: var(--accent-soft); }
 
 /* ---------- Footer ---------- */
-.site-footer { background: var(--ink); color: rgba(255, 255, 255, 0.78); padding: 64px 0 28px; }
+.site-footer { background: var(--ink-line); color: rgba(255, 255, 255, 0.78); padding: 64px 0 28px; }
 .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 40px; }
 .site-footer .brand { color: #fff; margin-bottom: 12px; }
 .site-footer h4 { color: #fff; font-family: var(--font-sans); font-size: 14px; text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 16px; }
@@ -409,7 +521,7 @@ a.cart-btn:hover { text-decoration: none; background: var(--matcha); color: var(
 /* ---------- Demo banner ---------- */
 /* Forest-полоса анонса — тёмная «скоба» сверху страницы (реф: Announcement Bar) */
 .demo-strip {
-  background: var(--forest-deep);
+  background: var(--accent-deep);
   color: #fff;
   text-align: center;
   font-size: 13px;
@@ -424,7 +536,7 @@ a.cart-btn:hover { text-decoration: none; background: var(--matcha); color: var(
   right: 20px;
   bottom: 20px;
   z-index: 60;
-  background: var(--ink);
+  background: var(--ink-line);
   color: #fff;
   border-radius: 16px;
   padding: 18px 22px;
@@ -436,17 +548,17 @@ a.cart-btn:hover { text-decoration: none; background: var(--matcha); color: var(
   margin: 0 auto;
 }
 .cookie p { margin: 0; font-size: 14px; color: rgba(255, 255, 255, 0.85); }
-.cookie a { color: var(--mint); text-decoration: underline; }
+.cookie a { color: var(--accent-soft); text-decoration: underline; }
 .cookie-actions { display: flex; gap: 10px; flex-shrink: 0; }
 .cookie .btn { padding: 10px 20px; font-size: 14px; }
 .cookie.hidden { display: none; }
 
 /* ---------- Legal / content pages ---------- */
-.page-hero { background: var(--mint); padding: 64px 0 48px; }
-.page-hero .eyebrow { color: var(--mocha); }
+.page-hero { background: var(--accent-soft); padding: 64px 0 48px; }
+.page-hero .eyebrow { color: var(--accent-warm); }
 .page-hero h1 { font-size: clamp(34px, 5vw, 56px); }
 .breadcrumb { font-size: 14px; color: rgba(20, 51, 31, 0.65); margin-bottom: 16px; }
-.breadcrumb a { color: var(--forest-deep); }
+.breadcrumb a { color: var(--accent-deep); }
 .prose { max-width: 760px; }
 .prose h2 { font-size: 26px; margin-top: 40px; }
 .prose h3 { font-size: 20px; font-family: var(--font-sans); font-weight: 700; color: var(--ink); margin-top: 28px; }
@@ -454,17 +566,17 @@ a.cart-btn:hover { text-decoration: none; background: var(--matcha); color: var(
 .prose ul, .prose ol { padding-left: 22px; }
 .prose li { margin-bottom: 8px; }
 .callout {
-  background: var(--mint);
-  border-left: 4px solid var(--matcha);
+  background: var(--accent-soft);
+  border-left: 4px solid var(--accent);
   border-radius: 12px;
   padding: 18px 22px;
   margin: 24px 0;
   font-size: 15px;
 }
-.callout.warn { background: #f4e7db; border-left-color: var(--mocha); }
+.callout.warn { background: #f4e7db; border-left-color: var(--accent-warm); }
 .data-table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 15px; }
 .data-table th, .data-table td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--hairline); }
-.data-table th { color: var(--forest-deep); font-weight: 700; }
+.data-table th { color: var(--accent-deep); font-weight: 700; }
 
 /* ---------- Contacts ---------- */
 .contact-card {
@@ -473,7 +585,7 @@ a.cart-btn:hover { text-decoration: none; background: var(--matcha); color: var(
   border-radius: var(--radius-card);
   padding: 28px;
 }
-.contact-card h3 { font-family: var(--font-sans); font-size: 16px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--mocha); }
+.contact-card h3 { font-family: var(--font-sans); font-size: 16px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent-warm); }
 .form-grid { display: grid; gap: 14px; }
 .form-grid input:not([type="checkbox"]), .form-grid textarea {
   width: 100%;
@@ -486,7 +598,7 @@ a.cart-btn:hover { text-decoration: none; background: var(--matcha); color: var(
 }
 .form-grid textarea { min-height: 120px; resize: vertical; }
 .consent--dark { color: rgba(20, 51, 31, 0.8); }
-.consent--dark a { color: var(--matcha); }
+.consent--dark a { color: var(--accent); }
 
 /* ---------- Gallery ---------- */
 .gallery-grid {
@@ -516,7 +628,7 @@ a.cart-btn:hover { text-decoration: none; background: var(--matcha); color: var(
   position: fixed;
   inset: 0;
   z-index: 80;
-  background: rgba(20, 51, 31, 0.92);
+  background: rgba(var(--veil), 0.92);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -557,30 +669,30 @@ a.cart-btn:hover { text-decoration: none; background: var(--matcha); color: var(
 }
 .cart-row > * { min-width: 0; }
 .cart-thumb { width: 88px; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
-.cart-name b { font-family: var(--font-display); font-weight: 800; font-size: 20px; color: var(--forest-deep); }
+.cart-name b { font-family: var(--font-display); font-weight: 800; font-size: 20px; color: var(--accent-deep); }
 .cart-name small { color: rgba(20, 51, 31, 0.6); }
 .cart-qty { display: flex; align-items: center; gap: 12px; font-weight: 700; }
 .cart-qty button {
   width: 34px; height: 34px;
   border-radius: 50%;
-  border: 2px solid var(--matcha);
+  border: 2px solid var(--accent);
   background: var(--paper);
-  color: var(--matcha);
+  color: var(--accent);
   cursor: pointer;
   font-size: 16px;
   font-weight: 700;
   line-height: 1;
 }
-.cart-qty button:hover { background: var(--matcha); color: #fff; }
-.cart-sum { font-family: var(--font-display); font-weight: 800; font-size: 22px; color: var(--forest-deep); min-width: 90px; text-align: right; }
+.cart-qty button:hover { background: var(--accent); color: #fff; }
+.cart-sum { font-family: var(--font-display); font-weight: 800; font-size: 22px; color: var(--accent-deep); min-width: 90px; text-align: right; }
 .cart-remove { background: none; border: none; font-size: 24px; color: rgba(20, 51, 31, 0.5); cursor: pointer; line-height: 1; }
-.cart-remove:hover { color: var(--mocha); }
+.cart-remove:hover { color: var(--accent-warm); }
 .cart-total { display: flex; justify-content: space-between; align-items: center; padding: 26px 4px 8px; }
-.cart-total-sum { font-family: var(--font-display); font-weight: 800; font-size: 36px; color: var(--forest-deep); }
+.cart-total-sum { font-family: var(--font-display); font-weight: 800; font-size: 36px; color: var(--accent-deep); }
 .cart-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
 .done-banner {
-  background: var(--mint);
-  border-left: 4px solid var(--matcha);
+  background: var(--accent-soft);
+  border-left: 4px solid var(--accent);
   border-radius: 12px;
   padding: 18px 22px;
   margin-bottom: 28px;
@@ -595,8 +707,8 @@ a.cart-btn:hover { text-decoration: none; background: var(--matcha); color: var(
   display: inline-block;
   font-size: 12px;
   font-weight: 700;
-  color: var(--forest-deep);
-  background: var(--mint);
+  color: var(--accent-deep);
+  background: var(--accent-soft);
   border-radius: var(--radius-pill);
   padding: 3px 12px;
 }
@@ -611,6 +723,10 @@ a.cart-btn:hover { text-decoration: none; background: var(--matcha); color: var(
   .reveal.visible {
     opacity: 1;
     transform: none;
+  }
+  /* Мягкая смена темы при переключении линейки */
+  body, .site-header, .hero-panel, .section--tint, .page-hero {
+    transition: background-color 0.35s ease;
   }
 }
 
@@ -632,7 +748,7 @@ a.cart-btn:hover { text-decoration: none; background: var(--matcha); color: var(
     top: 72px; left: 0; right: 0;
     flex-direction: column;
     gap: 0;
-    background: var(--cream);
+    background: var(--accent-tint);
     border-bottom: 1px solid var(--hairline);
     padding: 10px 24px 18px;
   }

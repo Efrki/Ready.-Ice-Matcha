@@ -10,3 +10,4 @@ presentations/
 
 # Локальные настройки Claude Code (не для публичного репо)
 .claude/settings.local.json
+.DS_Store

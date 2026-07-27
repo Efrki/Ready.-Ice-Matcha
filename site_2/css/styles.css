@@ -19,6 +19,18 @@
   --line: rgba(20, 51, 31, 0.18);
   --muted: rgba(20, 51, 31, 0.6);
 
+  /* --------------------------------------------------------------------
+     Акцентный слой — те же имена, что в site_1. Монохром рефа сохраняется:
+     линейка красит только акценты, тёмные заливки и тон тёплых поверхностей.
+     -------------------------------------------------------------------- */
+  --accent-deep:  var(--forest-deep); /* тёмные заливки, ховеры */
+  --accent-soft:  var(--mint);        /* редкий wash */
+  --accent-tint:  var(--cream);       /* тёплые поверхности: пилюли, карты, callout */
+  --accent-warm:  var(--mocha);       /* единственный хроматический акцент: label--accent, мета */
+  --canvas-glass: rgba(250, 250, 247, 0.82); /* липкая шапка */
+  --veil: 20, 51, 31; /* RGB тёмной вуали: градиент-брейк, лайтбокс */
+  --ink-line: var(--ink); /* тон тёмной массы: дисплей, тёмные кнопки, футер */
+
   /* Типографическая система Altitude (замены из рефа, с кириллицей) */
   --font-display: "Inter Tight", "Inter", -apple-system, "Segoe UI", sans-serif;
   --font-editorial: "Cormorant Garamond", Georgia, serif;
@@ -29,6 +41,17 @@
   --radius-card: 44px;
   --radius-pill: 100px;
   --wrap: 1240px;
+}
+
+/* Кофейная линейка. Холст остаётся почти-белым — монохром рефа не трогаем;
+   меняются акценты, тёмные заливки и тон тёплых поверхностей. */
+html[data-line="coffee"] {
+  --accent-deep:  #3b2314; /* тёмная обжарка */
+  --accent-soft:  #e4d2b8; /* crema */
+  --accent-tint:  #efe7d6; /* тёплый кремовый */
+  --accent-warm:  #2f6b3c; /* зелёный уходит в редкий акцент */
+  --veil: 44, 26, 14;
+  --ink-line: #211408;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -46,7 +69,7 @@ body {
 
 img { max-width: 100%; display: block; }
 a { color: var(--ink); text-decoration: none; }
-a:hover { color: var(--forest-deep); }
+a:hover { color: var(--accent-deep); }
 
 h1, h2, h3 { margin: 0 0 0.4em; overflow-wrap: break-word; }
 
@@ -63,7 +86,7 @@ h1, h2, h3 { margin: 0 0 0.4em; overflow-wrap: break-word; }
   word-spacing: 0.18em; /* компенсация: минус-трекинг съедает межсловные пробелы */
   line-height: 0.92;
   text-transform: uppercase;
-  color: var(--ink);
+  color: var(--ink-line);
 }
 /* Editorial: лёгкий serif — «журнальная» вторая партия */
 .editorial {
@@ -82,7 +105,7 @@ h1, h2, h3 { margin: 0 0 0.4em; overflow-wrap: break-word; }
   font-weight: 500;
   color: var(--muted);
 }
-.label--accent { color: var(--mocha); }
+.label--accent { color: var(--accent-warm); }
 
 /* ---------- Кнопки: пилюли с mono-лейблом (реф: Pill Text Button) ---------- */
 .btn {
@@ -102,9 +125,9 @@ h1, h2, h3 { margin: 0 0 0.4em; overflow-wrap: break-word; }
   cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease;
 }
-.btn:hover { background: var(--cream); color: var(--ink); }
-.btn--dark { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-.btn--dark:hover { background: var(--forest-deep); border-color: var(--forest-deep); color: var(--paper); }
+.btn:hover { background: var(--accent-tint); color: var(--ink); }
+.btn--dark { background: var(--ink-line); border-color: var(--ink-line); color: var(--paper); }
+.btn--dark:hover { background: var(--accent-deep); border-color: var(--accent-deep); color: var(--paper); }
 
 /* ---------- Плавающая pill-навигация (реф: Pill Navigation Bar) ---------- */
 .site-header {
@@ -112,7 +135,7 @@ h1, h2, h3 { margin: 0 0 0.4em; overflow-wrap: break-word; }
   top: 0;
   z-index: 40;
   padding: 16px 0;
-  background: rgba(250, 250, 247, 0.82);
+  background: var(--canvas-glass);
   backdrop-filter: blur(8px);
 }
 .nav {
@@ -128,12 +151,12 @@ h1, h2, h3 { margin: 0 0 0.4em; overflow-wrap: break-word; }
   letter-spacing: -0.03em;
   color: var(--ink);
 }
-.brand span { color: var(--mocha); }
+.brand span { color: var(--accent-warm); }
 .nav-pill {
   display: flex;
   align-items: center;
   gap: 4px;
-  background: var(--cream);
+  background: var(--accent-tint);
   border-radius: var(--radius-pill);
   padding: 6px;
   list-style: none;
@@ -158,7 +181,7 @@ h1, h2, h3 { margin: 0 0 0.4em; overflow-wrap: break-word; }
   font-size: 12px;
   font-weight: 500;
   text-transform: uppercase;
-  background: var(--cream);
+  background: var(--accent-tint);
   border: none;
   border-radius: var(--radius-pill);
   padding: 14px 20px;
@@ -166,8 +189,8 @@ h1, h2, h3 { margin: 0 0 0.4em; overflow-wrap: break-word; }
   color: var(--ink);
   text-decoration: none;
 }
-.cart-btn:hover { background: var(--mint); color: var(--ink); }
-.burger { display: none; background: var(--cream); border: none; border-radius: var(--radius-pill); cursor: pointer; width: 46px; height: 46px; flex-direction: column; justify-content: center; align-items: center; gap: 5px; }
+.cart-btn:hover { background: var(--accent-soft); color: var(--ink); }
+.burger { display: none; background: var(--accent-tint); border: none; border-radius: var(--radius-pill); cursor: pointer; width: 46px; height: 46px; flex-direction: column; justify-content: center; align-items: center; gap: 5px; }
 .burger span { display: block; width: 18px; height: 1.5px; background: var(--ink); }
 
 /* ---------- Hero ---------- */
@@ -286,8 +309,8 @@ h1, h2, h3 { margin: 0 0 0.4em; overflow-wrap: break-word; }
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  color: var(--mocha);
-  border: 1px solid var(--mocha);
+  color: var(--accent-warm);
+  border: 1px solid var(--accent-warm);
   border-radius: var(--radius-pill);
   padding: 3px 10px;
   margin-left: 10px;
@@ -300,7 +323,7 @@ h1, h2, h3 { margin: 0 0 0.4em; overflow-wrap: break-word; }
   grid-template-columns: 1fr 1fr;
   border-radius: var(--radius-card);
   overflow: hidden;
-  background: var(--cream);
+  background: var(--accent-tint);
 }
 .sort-slider > * { min-width: 0; }
 /* Фото-колонка ~50% ширины — кадры 466–710px показываются близко к 1:1, без мыла */
@@ -355,30 +378,72 @@ h1, h2, h3 { margin: 0 0 0.4em; overflow-wrap: break-word; }
   color: var(--ink);
 }
 .slider-arrow:hover { background: var(--ink); color: var(--paper); }
-.slider-dots { display: flex; gap: 8px; }
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  border: 1px solid var(--ink);
-  background: transparent;
-  padding: 0;
-  cursor: pointer;
-}
-.dot.active { background: var(--ink); }
 
-/* ---------- Градиентная атмосферная секция (реф: Dark Gradient Section) ---------- */
+/* ---------- Переключатель линейки ----------
+   На site_2 слайдер сортов и есть переключатель: вместо анонимных точек —
+   именованные mono-табы, чтобы у одного действия был один контрол. */
+html[data-line="matcha"] [data-line-text="coffee"],
+html[data-line="coffee"] [data-line-text="matcha"] { display: none; }
+
+.line-switch { display: flex; gap: 4px; flex-wrap: wrap; }
+.line-switch button {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: none;
+  border: none;
+  border-bottom: 1px solid transparent;
+  padding: 6px 4px;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.line-switch button:hover { color: var(--ink); }
+.line-switch button[aria-pressed="true"] {
+  color: var(--ink);
+  border-bottom-color: var(--accent-warm);
+}
+/* Отдельно стоящий переключатель (страницы без слайдера) */
+.line-switch--standalone { margin: 0 0 34px; gap: 18px; }
+
+/* ---------- Градиентная атмосферная секция (реф: Dark Gradient Section) ----------
+   Она же — видео-полоса: ролик уходит фоном, градиент остаётся оверлеем,
+   иначе сломается переход в --paper внизу секции. */
 .gradient-break {
   position: relative;
-  height: clamp(280px, 40vh, 420px);
-  background: linear-gradient(to bottom, var(--ink) 0%, var(--forest-deep) 60%, var(--paper) 100%);
+  height: clamp(320px, 45vh, 520px);
+  background: rgb(var(--veil));
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
 }
+.gradient-break .band-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Верх и низ вуали непрозрачные — стык с --paper остаётся бесшовным,
+   ролик читается в середине полосы. */
+.gradient-break::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgb(var(--veil)) 0%,
+    rgba(var(--veil), 0.35) 35%,
+    rgba(var(--veil), 0.45) 72%,
+    var(--paper) 100%
+  );
+}
 .gradient-break .watermark {
   position: relative;
+  z-index: 1;
   font-family: var(--font-display);
   font-weight: 900;
   font-size: clamp(90px, 16vw, 240px);
@@ -391,7 +456,7 @@ h1, h2, h3 { margin: 0 0 0.4em; overflow-wrap: break-word; }
 
 /* ---------- Шаги ритуала (светлая секция, mono-номера) ---------- */
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; margin-top: 48px; }
-.step .n { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--mocha); padding-bottom: 14px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+.step .n { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--accent-warm); padding-bottom: 14px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
 .step h3 { font-family: var(--font-editorial); font-weight: 400; font-size: 28px; margin-bottom: 8px; }
 .step p { font-size: 15px; color: var(--muted); margin: 0; }
 
@@ -418,7 +483,7 @@ h1, h2, h3 { margin: 0 0 0.4em; overflow-wrap: break-word; }
   position: fixed;
   inset: 0;
   z-index: 80;
-  background: rgba(20, 51, 31, 0.92);
+  background: rgba(var(--veil), 0.92);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -476,13 +541,13 @@ h1, h2, h3 { margin: 0 0 0.4em; overflow-wrap: break-word; }
   border-radius: var(--radius-pill);
   margin: 4px;
 }
-.subscribe button:hover { background: var(--forest-deep); }
+.subscribe button:hover { background: var(--accent-deep); }
 .consent { display: flex; align-items: flex-start; gap: 10px; margin-top: 16px; max-width: 460px; font-size: 13px; color: var(--muted); }
-.consent a { color: var(--forest-deep); text-decoration: underline; }
+.consent a { color: var(--accent-deep); text-decoration: underline; }
 .consent input { margin-top: 3px; width: 17px; height: 17px; flex-shrink: 0; }
 .consent span { flex: 1; min-width: 0; overflow-wrap: break-word; }
 .form-note { font-family: var(--font-mono); font-size: 12px; margin-top: 12px; min-height: 18px; }
-.form-note.ok { color: var(--forest-deep); }
+.form-note.ok { color: var(--accent-deep); }
 
 /* ---------- Footer ---------- */
 .site-footer { background: var(--ink); color: rgba(255,255,255,0.72); padding: 80px 0 30px; }
@@ -535,7 +600,7 @@ h1, h2, h3 { margin: 0 0 0.4em; overflow-wrap: break-word; }
   margin: 0 auto;
 }
 .cookie p { margin: 0; font-size: 14px; color: var(--muted); }
-.cookie a { color: var(--forest-deep); text-decoration: underline; }
+.cookie a { color: var(--accent-deep); text-decoration: underline; }
 .cookie-actions { display: flex; gap: 10px; flex-shrink: 0; }
 .cookie .btn { padding: 10px 18px; font-size: 11px; }
 .cookie.hidden { display: none; }
@@ -559,7 +624,7 @@ h1, h2, h3 { margin: 0 0 0.4em; overflow-wrap: break-word; }
 .prose p, .prose li { font-size: 16px; color: rgba(20,51,31,0.82); line-height: 1.65; }
 .prose ul, .prose ol { padding-left: 22px; }
 .prose li { margin-bottom: 8px; }
-.callout { border: 1px solid var(--line); border-radius: 28px; padding: 20px 28px; margin: 26px 0; font-size: 15px; background: var(--cream); }
+.callout { border: 1px solid var(--line); border-radius: 28px; padding: 20px 28px; margin: 26px 0; font-size: 15px; background: var(--accent-tint); }
 .callout.warn { border-color: rgba(109,59,7,0.4); background: rgba(109,59,7,0.06); }
 .data-table { width: 100%; border-collapse: collapse; margin: 22px 0; font-size: 15px; }
 .data-table th, .data-table td { text-align: left; padding: 14px 16px; border-bottom: 1px solid var(--line); }
@@ -569,7 +634,7 @@ h1, h2, h3 { margin: 0 0 0.4em; overflow-wrap: break-word; }
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
 .split > * { min-width: 0; }
 .contact-card { border: 1px solid var(--line); border-radius: 28px; padding: 32px; }
-.contact-card h3 { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--mocha); margin-bottom: 16px; font-weight: 500; }
+.contact-card h3 { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent-warm); margin-bottom: 16px; font-weight: 500; }
 .form-grid { display: grid; gap: 14px; min-width: 0; }
 .form-grid input:not([type="checkbox"]), .form-grid textarea {
   width: 100%;
@@ -581,7 +646,7 @@ h1, h2, h3 { margin: 0 0 0.4em; overflow-wrap: break-word; }
   background: transparent;
 }
 .form-grid textarea { min-height: 130px; resize: vertical; border-radius: 22px; }
-.form-grid input:focus, .form-grid textarea:focus { outline: none; border-color: var(--forest-deep); }
+.form-grid input:focus, .form-grid textarea:focus { outline: none; border-color: var(--accent-deep); }
 
 /* ---------- Корзина ---------- */
 .cart-empty { text-align: center; padding: 48px 0; }
@@ -609,12 +674,12 @@ h1, h2, h3 { margin: 0 0 0.4em; overflow-wrap: break-word; }
 .cart-qty button:hover { background: var(--ink); color: var(--paper); }
 .cart-sum { font-family: var(--font-editorial); font-size: 22px; min-width: 90px; text-align: right; }
 .cart-remove { background: none; border: none; font-size: 24px; color: var(--muted); cursor: pointer; line-height: 1; }
-.cart-remove:hover { color: var(--mocha); }
+.cart-remove:hover { color: var(--accent-warm); }
 .cart-total { display: flex; justify-content: space-between; align-items: center; padding: 26px 0 8px; }
 .cart-total-sum { font-family: var(--font-editorial); font-size: 36px; }
 .cart-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
 .done-banner {
-  border: 1px solid var(--forest-deep);
+  border: 1px solid var(--accent-deep);
   background: rgba(190, 224, 199, 0.35);
   border-radius: 28px;
   padding: 20px 28px;
@@ -632,8 +697,8 @@ h1, h2, h3 { margin: 0 0 0.4em; overflow-wrap: break-word; }
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  border: 1px solid var(--forest-deep);
-  color: var(--forest-deep);
+  border: 1px solid var(--accent-deep);
+  color: var(--accent-deep);
   border-radius: var(--radius-pill);
   padding: 3px 10px;
 }
@@ -663,7 +728,7 @@ h1, h2, h3 { margin: 0 0 0.4em; overflow-wrap: break-word; }
     top: 76px; left: 32px; right: 32px;
     flex-direction: column;
     align-items: stretch;
-    background: var(--cream);
+    background: var(--accent-tint);
     border-radius: 28px;
     padding: 10px;
   }

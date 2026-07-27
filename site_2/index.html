@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ready. Matcha Ice — церемониальная матча в кубике</title>
-  <meta name="description" content="Ready. Matcha Ice — премиальные замороженные кубики матчи для напитков. 100% натурально, без сахара." />
+  <meta name="description" content="Ready. Matcha Ice — премиальные замороженные кубики для напитков: Матча и Кофе-матча. 100% натурально, без сахара." />
+  <!-- Выбранная линейка проставляется до отрисовки, иначе страница мигнёт зелёным -->
+  <script>try{document.documentElement.setAttribute("data-line",localStorage.getItem("readyice2_line")==="coffee"?"coffee":"matcha")}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@800;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -34,20 +36,40 @@
   <section class="hero">
     <div class="wrap">
       <div class="hero-top">
-        <span class="label label--accent">Церемониальная матча · порционная заморозка</span>
-        <span class="label">Nº 001 — Matcha Ice</span>
+        <span class="label label--accent">
+          <span data-line-text="matcha">Церемониальная матча · порционная заморозка</span>
+          <span data-line-text="coffee">Кофе на церемониальной матче · порционная заморозка</span>
+        </span>
+        <span class="label">
+          <span data-line-text="matcha">Nº 001 — Matcha Ice</span>
+          <span data-line-text="coffee">Nº 002 — Coffee Ice</span>
+        </span>
       </div>
-      <h1 class="display">Матча,<br />отлитая в&nbsp;лёд</h1>
+      <h1 class="display">
+        <span data-line-text="matcha">Матча,<br />отлитая в&nbsp;лёд</span>
+        <!-- Вторая строка совпадает с матчей дословно: «ОТЛИТЫЙ В ЛЁД» на пиксель
+             шире и уезжает на третью строку, наезжая на запятую при line-height 0.92 -->
+        <span data-line-text="coffee">Кофе-матча,<br />отлитая в&nbsp;лёд</span>
+      </h1>
       <div class="hero-lead">
-        <p>Никакого венчика, порошка и комков — только чистый вкус, отмеренный в один кубик.</p>
+        <p>
+          <span data-line-text="matcha">Никакого венчика, порошка и комков — только чистый вкус, отмеренный в один кубик.</span>
+          <span data-line-text="coffee">Ни кофемашины, ни помола — только плотный вкус кофе на матче, отмеренный в один кубик.</span>
+        </p>
         <div class="hero-cta">
           <a class="btn btn--dark" href="catalog.html">Смотреть каталог</a>
           <a class="btn" href="about.html">Как это работает</a>
         </div>
       </div>
       <figure class="hero-figure reveal">
-        <img src="img/hero-wide.jpg" alt="Кубик матчи Ready. Matcha Ice во всплеске зелёного чая" />
-        <figcaption class="cap">100% натурально · без сахара · 200 г</figcaption>
+        <img data-line-img
+             src="img/hero-wide.jpg"
+             alt="Кубик матчи Ready. Matcha Ice во всплеске зелёного чая"
+             data-src-matcha="img/hero-wide.jpg"
+             data-alt-matcha="Кубик матчи Ready. Matcha Ice во всплеске зелёного чая"
+             data-src-coffee="img/hero-wide-coffee.jpg"
+             data-alt-coffee="Кубик кофе-матчи Ready. Matcha Ice во всплеске кофе" />
+        <figcaption class="cap">100% натурально · без сахара · 9 кубиков</figcaption>
       </figure>
     </div>
   </section>
@@ -56,7 +78,7 @@
   <div class="wrap">
     <div class="specs">
       <div class="spec"><div class="k">9</div><div class="v">кубиков в упаковке</div></div>
-      <div class="spec"><div class="k">200 г</div><div class="v">масса нетто</div></div>
+      <div class="spec"><div class="k">≈3 см</div><div class="v">размер кубика</div></div>
       <div class="spec"><div class="k">−18°</div><div class="v">режим хранения</div></div>
       <div class="spec"><div class="k">0 г</div><div class="v">добавленного сахара</div></div>
     </div>
@@ -71,10 +93,19 @@
         <p style="margin-top:24px;"><a class="btn" href="about.html">Читать историю</a></p>
       </div>
       <div class="body">
-        <p>Мы сохранили качество церемониального сорта и убрали всё остальное: каждый кубик — это уже отмеренная, взбитая и замороженная порция.</p>
+        <p>Мы сохранили качество церемониального сорта и убрали всё остальное: каждый кубик — это уже отмеренная, взбитая и замороженная порция. Девять кубиков лежат в трёх блистерах по три, каждая ячейка запаяна фольгой отдельно.</p>
         <figure class="editorial-figure reveal">
-          <img src="img/vortex.jpg" alt="Кубик матчи в крем-водовороте" />
-          <figcaption class="label">Церемониальный сорт · крупный план</figcaption>
+          <img data-line-img
+               src="img/vortex.jpg"
+               alt="Кубик матчи в крем-водовороте"
+               data-src-matcha="img/vortex.jpg"
+               data-alt-matcha="Кубик матчи в крем-водовороте"
+               data-src-coffee="img/vortex-coffee.jpg"
+               data-alt-coffee="Кубик кофе-матчи во всплеске кофе" />
+          <figcaption class="label">
+            <span data-line-text="matcha">Церемониальный сорт · крупный план</span>
+            <span data-line-text="coffee">Кофе на церемониальной матче · крупный план</span>
+          </figcaption>
         </figure>
       </div>
     </div>
@@ -84,62 +115,60 @@
   <section class="section" style="padding-top:0;">
     <div class="wrap">
       <span class="label label--accent">Каталог</span>
-      <h2 class="display" style="font-size:clamp(34px,5vw,56px);margin-bottom:36px;">Три сорта</h2>
+      <h2 class="display" style="font-size:clamp(34px,5vw,56px);margin-bottom:36px;">Два вкуса</h2>
 
+      <!-- Слайдер сортов и есть переключатель линейки: выбранный слайд задаёт
+           тему всего сайта, поэтому вместо точек — именованные табы. -->
       <div class="sort-slider reveal" data-slider>
         <div class="slider-media">
-          <img class="slide-img active" src="img/row-1.jpg" alt="Кубик матчи Classic" />
-          <img class="slide-img" src="img/row-2.jpg" alt="Кубик матчи Premium Ceremonial" />
-          <img class="slide-img" src="img/row-3.jpg" alt="Кубик матчи Latte Blend" />
+          <img class="slide-img active" src="img/row-matcha.jpg" alt="Кубик матчи Ready. во всплеске зелёного чая" />
+          <img class="slide-img" src="img/row-coffee.jpg" alt="Кубик кофе-матчи Ready. во всплеске кофе" />
         </div>
         <div class="slider-info">
           <div class="slide-info active" data-index="0">
-            <span class="label label--accent">Сорт 01 · ежедневная матча</span>
-            <p class="slide-name">Classic</p>
-            <p class="slide-desc">Сбалансированная матча для ежедневного латте и воды. Мягкий, узнаваемый вкус без горечи.</p>
-            <div class="slide-price">690 ₽ <span class="label">/ 200 г · 9 кубиков</span></div>
+            <span class="label label--accent">Вкус 01 · хит продаж · grade A</span>
+            <p class="slide-name">Матча</p>
+            <p class="slide-desc">Церемониальная матча первого сбора, тэнча из-под тени. Насыщенный умами и яркий цвет — для воды, молока и растительных основ.</p>
+            <div class="slide-price">690 ₽ <span class="label">/ 9 кубиков · 3 блистера</span></div>
             <div class="slide-cta">
-              <button class="btn btn--dark" type="button" data-add data-id="classic" data-name="Classic" data-price="690" data-img="img/row-1.jpg">В корзину</button>
+              <button class="btn btn--dark" type="button" data-add data-id="matcha" data-name="Матча" data-price="690" data-img="img/row-matcha.jpg">В корзину</button>
               <a class="btn" href="catalog.html">Подробнее</a>
             </div>
           </div>
           <div class="slide-info" data-index="1">
-            <span class="label label--accent">Сорт 02 · хит продаж · grade A</span>
-            <p class="slide-name">Premium Ceremonial</p>
-            <p class="slide-desc">Матча первого сбора, тэнча из-под тени. Насыщенный умами и яркий цвет для напитка на воде.</p>
-            <div class="slide-price">990 ₽ <span class="label">/ 200 г · 9 кубиков</span></div>
+            <span class="label label--accent">Вкус 02 · для молока и айс-латте</span>
+            <p class="slide-name">Кофе-матча</p>
+            <p class="slide-desc">Та же матча плюс обжаренный кофе. Плотный, слегка ореховый вкус — L-теанин матчи сглаживает кофейную резкость.</p>
+            <div class="slide-price">790 ₽ <span class="label">/ 9 кубиков · 3 блистера</span></div>
             <div class="slide-cta">
-              <button class="btn btn--dark" type="button" data-add data-id="premium" data-name="Premium Ceremonial" data-price="990" data-img="img/row-2.jpg">В корзину</button>
-              <a class="btn" href="catalog.html">Подробнее</a>
-            </div>
-          </div>
-          <div class="slide-info" data-index="2">
-            <span class="label label--accent">Сорт 03 · для молока</span>
-            <p class="slide-name">Latte Blend</p>
-            <p class="slide-desc">Плотный купаж, раскрывается в молоке и растительных альтернативах. Идеален для айс-латте.</p>
-            <div class="slide-price">790 ₽ <span class="label">/ 200 г · 9 кубиков</span></div>
-            <div class="slide-cta">
-              <button class="btn btn--dark" type="button" data-add data-id="latte" data-name="Latte Blend" data-price="790" data-img="img/row-3.jpg">В корзину</button>
+              <button class="btn btn--dark" type="button" data-add data-id="coffee" data-name="Кофе-матча" data-price="790" data-img="img/row-coffee.jpg">В корзину</button>
               <a class="btn" href="catalog.html">Подробнее</a>
             </div>
           </div>
 
           <div class="slider-controls">
-            <button class="slider-arrow" type="button" data-prev aria-label="Предыдущий сорт">←</button>
-            <div class="slider-dots">
-              <button class="dot active" type="button" data-goto="0" aria-label="Сорт 1"></button>
-              <button class="dot" type="button" data-goto="1" aria-label="Сорт 2"></button>
-              <button class="dot" type="button" data-goto="2" aria-label="Сорт 3"></button>
+            <button class="slider-arrow" type="button" data-prev aria-label="Другой вкус">←</button>
+            <div class="line-switch" role="group" aria-label="Линейка вкусов">
+              <button type="button" data-line-set="matcha" aria-pressed="true">Матча</button>
+              <button type="button" data-line-set="coffee" aria-pressed="false">Кофе-матча</button>
             </div>
-            <button class="slider-arrow" type="button" data-next aria-label="Следующий сорт">→</button>
+            <button class="slider-arrow" type="button" data-next aria-label="Другой вкус">→</button>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Атмосферный градиент-брейк: только градиент и watermark (реф: Dark Gradient Section) -->
+  <!-- Атмосферный градиент-брейк, он же видео-полоса (реф: Dark Gradient Section).
+       Источник ролика ставит js/main.js — пока файла в video/ нет, виден постер. -->
   <div class="gradient-break" aria-hidden="true">
+    <video class="band-video" muted loop playsinline preload="none"
+           poster="img/video-poster-matcha.jpg"
+           data-line-video
+           data-src-matcha="video/cubes-matcha.mp4"
+           data-src-coffee="video/cubes-coffee.mp4"
+           data-poster-matcha="img/video-poster-matcha.jpg"
+           data-poster-coffee="img/video-poster-coffee.jpg"></video>
     <span class="watermark">Ready.</span>
   </div>
 
@@ -172,7 +201,7 @@
     <div class="wrap">
       <div class="footer-grid">
         <div>
-          <div class="brand">Ready<span style="color:var(--mocha)">.</span></div>
+          <div class="brand">Ready<span style="color:var(--accent-warm)">.</span></div>
           <p style="max-width:340px;font-size:14px;color:rgba(255,255,255,0.6);">Церемониальная матча, отлитая в лёд. Порционная заморозка, японское сырьё, доставка по России.</p>
         </div>
         <div>
