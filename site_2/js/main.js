@@ -82,13 +82,6 @@
     });
   });
 
-  /* Стрелки слайдера просто перекидывают между двумя линейками */
-  document.querySelectorAll("[data-prev], [data-next]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      setLine(getLine() === "matcha" ? "coffee" : "matcha");
-    });
-  });
-
   /* ---------- Демо-формы ---------- */
   document.querySelectorAll("form[data-demo]").forEach(function (form) {
     form.addEventListener("submit", function (e) {

@@ -247,6 +247,27 @@ h1, h2, h3 { margin: 0 0 0.4em; overflow-wrap: break-word; }
 .spec .k { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.03em; font-size: 44px; color: var(--ink); line-height: 1; }
 .spec .v { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); margin-top: 12px; }
 
+/* ---------- Бегущая строка (перенос из site_1) ----------
+   Единственное движение между статичными полосами: держит ритм страницы
+   и повторяет ключевые аргументы, не занимая отдельной секции. */
+.marquee {
+  background: var(--ink-line);
+  color: var(--paper);
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 16px 0;
+}
+.marquee-track { display: inline-flex; gap: 44px; animation: slide 26s linear infinite; }
+.marquee span {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.marquee span::after { content: "—"; margin-left: 44px; color: rgba(250, 250, 247, 0.4); }
+@keyframes slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
 /* ---------- Editorial-разворот ---------- */
 .editorial-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 64px; align-items: start; }
 .editorial-grid > * { min-width: 0; }
@@ -358,55 +379,53 @@ h1, h2, h3 { margin: 0 0 0.4em; overflow-wrap: break-word; }
 .slide-desc { font-size: 15px; color: var(--muted); line-height: 1.6; margin: 0 0 18px; max-width: 420px; }
 .slide-price { font-family: var(--font-editorial); font-size: 30px; color: var(--ink); margin-bottom: 22px; }
 .slide-cta { display: flex; gap: 10px; flex-wrap: wrap; }
+/* Стрелок здесь нет: слайдов всего два, и переключатель линейки уже называет
+   оба вслух. Анонимная стрелка рядом с ним была бы вторым контролом для
+   ровно того же действия. */
 .slider-controls {
-  display: flex;
-  align-items: center;
-  gap: 18px;
   margin-top: 32px;
   padding-top: 22px;
   border-top: 1px solid var(--line);
 }
-.slider-arrow {
-  font-family: var(--font-mono);
-  font-size: 15px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  width: 46px;
-  height: 46px;
-  cursor: pointer;
-  color: var(--ink);
-}
-.slider-arrow:hover { background: var(--ink); color: var(--paper); }
 
 /* ---------- Переключатель линейки ----------
-   На site_2 слайдер сортов и есть переключатель: вместо анонимных точек —
-   именованные mono-табы, чтобы у одного действия был один контрол. */
+   Раньше это были mono-табы с hairline-подчёркиванием: в системе, где
+   подчёркнутый mono — обычная подпись, они не читались как контрол. Теперь
+   это сегментированная пилюля в духе .nav-pill: та же геометрия, что у
+   навигации сайта, поэтому она однозначно кликабельна. */
 html[data-line="matcha"] [data-line-text="coffee"],
 html[data-line="coffee"] [data-line-text="matcha"] { display: none; }
 
-.line-switch { display: flex; gap: 4px; flex-wrap: wrap; }
+.line-switch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 5px;
+  background: var(--accent-tint);
+  border-radius: var(--radius-pill);
+}
 .line-switch button {
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--ink);
   background: none;
   border: none;
-  border-bottom: 1px solid transparent;
-  padding: 6px 4px;
+  border-radius: var(--radius-pill);
+  padding: 10px 22px;
   cursor: pointer;
-  transition: color 0.2s ease, border-color 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease;
 }
-.line-switch button:hover { color: var(--ink); }
+.line-switch button:hover { background: var(--paper); }
 .line-switch button[aria-pressed="true"] {
-  color: var(--ink);
-  border-bottom-color: var(--accent-warm);
+  background: var(--ink-line);
+  color: var(--paper);
 }
 /* Отдельно стоящий переключатель (страницы без слайдера) */
-.line-switch--standalone { margin: 0 0 34px; gap: 18px; }
+.line-switch--standalone { margin: 0 0 34px; }
+/* В герое: подпись слева, пилюля справа — видно на первом экране */
+.hero-switch { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
 
 /* ---------- Градиентная атмосферная секция (реф: Dark Gradient Section) ----------
    Она же — видео-полоса: ролик уходит фоном, градиент остаётся оверлеем,
@@ -454,7 +473,42 @@ html[data-line="coffee"] [data-line-text="matcha"] { display: none; }
   white-space: nowrap;
 }
 
-/* ---------- Шаги ритуала (светлая секция, mono-номера) ---------- */
+/* ---------- Тизер доставки (перенос из site_1) ---------- */
+.info-list { list-style: none; margin: 28px 0 0; padding: 0; }
+.info-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+.info-list li b { color: var(--ink); font-weight: 500; }
+/* Тянется на высоту соседней колонки: короткая карточка рядом с длинным
+   списком оставляла справа дыру в треть экрана. Двойной класс — потому что
+   базовый .split (align-items: start) объявлен ниже по файлу. */
+.split.split--delivery { align-items: stretch; }
+.card-block {
+  background: var(--ink-line);
+  color: var(--paper);
+  border-radius: var(--radius-card);
+  padding: 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.card-block h3 { font-family: var(--font-editorial); font-weight: 400; font-size: 32px; color: #fff; }
+.card-block p { color: rgba(255, 255, 255, 0.72); font-size: 15px; margin: 0 0 14px; }
+.card-block p:last-child { margin-bottom: 0; }
+
+/* ---------- Шаги ритуала (светлая секция, mono-номера) ----------
+   Тот же паттерн держит и блок «Почему Ready.» на главной: набор коротких
+   тезисов в системе оформляется одинаково. */
+.section--tint { background: var(--accent-tint); }
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; margin-top: 48px; }
 .step .n { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--accent-warm); padding-bottom: 14px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
 .step h3 { font-family: var(--font-editorial); font-weight: 400; font-size: 28px; margin-bottom: 8px; }
@@ -507,7 +561,7 @@ html[data-line="coffee"] [data-line-text="matcha"] { display: none; }
 .news { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
 .news > * { min-width: 0; }
 .news h2 { font-size: clamp(30px, 4vw, 52px); }
-.news .editorial-sub { font-family: var(--font-editorial); font-weight: 300; font-size: 24px; color: var(--ink); }
+.editorial-sub { font-family: var(--font-editorial); font-weight: 300; font-size: 24px; line-height: 1.25; color: var(--ink); margin: 0; }
 .subscribe {
   display: flex;
   gap: 0;
@@ -529,7 +583,7 @@ html[data-line="coffee"] [data-line-text="matcha"] { display: none; }
 .subscribe input[type="email"]:focus { outline: none; }
 .subscribe button {
   border: none;
-  background: var(--ink);
+  background: var(--ink-line);
   color: #fff;
   padding: 0 26px;
   font-family: var(--font-mono);
@@ -550,7 +604,7 @@ html[data-line="coffee"] [data-line-text="matcha"] { display: none; }
 .form-note.ok { color: var(--accent-deep); }
 
 /* ---------- Footer ---------- */
-.site-footer { background: var(--ink); color: rgba(255,255,255,0.72); padding: 80px 0 30px; }
+.site-footer { background: var(--ink-line); color: rgba(255,255,255,0.72); padding: 80px 0 30px; }
 .footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 48px; }
 .site-footer .brand { color: #fff; margin-bottom: 14px; }
 .site-footer h4 { font-family: var(--font-mono); color: #fff; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 18px; font-weight: 500; }
@@ -573,7 +627,7 @@ html[data-line="coffee"] [data-line-text="matcha"] { display: none; }
 
 /* ---------- Демо-полоса ---------- */
 .demo-strip {
-  background: var(--ink);
+  background: var(--ink-line);
   color: rgba(255,255,255,0.9);
   text-align: center;
   font-family: var(--font-mono);
@@ -671,7 +725,7 @@ html[data-line="coffee"] [data-line-text="matcha"] { display: none; }
   font-size: 16px;
   line-height: 1;
 }
-.cart-qty button:hover { background: var(--ink); color: var(--paper); }
+.cart-qty button:hover { background: var(--ink-line); color: var(--paper); }
 .cart-sum { font-family: var(--font-editorial); font-size: 22px; min-width: 90px; text-align: right; }
 .cart-remove { background: none; border: none; font-size: 24px; color: var(--muted); cursor: pointer; line-height: 1; }
 .cart-remove:hover { color: var(--accent-warm); }
@@ -708,6 +762,11 @@ html[data-line="coffee"] [data-line-text="matcha"] { display: none; }
   .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
   .reveal.visible { opacity: 1; transform: none; }
 }
+/* Бегущая строка — единственная бесконечная анимация на странице, её нельзя
+   ни доскроллить, ни поставить на паузу, поэтому при reduce она замирает. */
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+}
 
 /* ---------- Responsive ---------- */
 @media (max-width: 960px) {
@@ -736,6 +795,7 @@ html[data-line="coffee"] [data-line-text="matcha"] { display: none; }
 }
 @media (max-width: 720px) {
   .section { padding: 64px 0; }
+  .card-block { padding: 32px 26px; }
   .product-row { grid-template-columns: 1fr; gap: 12px; }
   .product-row .thumb { width: 100%; aspect-ratio: 16 / 9; }
   .product-row .buy { align-items: flex-start; }
