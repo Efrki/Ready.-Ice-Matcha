@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ready. Matcha Ice — церемониальная матча в кубике</title>
+  <meta name="description" content="Ready. Matcha Ice — премиальные замороженные кубики матчи для напитков. 100% натурально, без сахара." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@800;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="demo-strip">Демонстрационный прототип · Формы не отправляют данные · Оплата не подключена</div>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html">Ready<span>.</span></a>
+      <ul class="nav-pill">
+        <li><a href="catalog.html">Каталог</a></li>
+        <li><a href="about.html">О матче</a></li>
+        <li><a href="delivery.html">Доставка</a></li>
+        <li><a href="contacts.html">Контакты</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a class="cart-btn" href="cart.html">Корзина (<span data-cart-count>0</span>)</a>
+        <a class="cart-btn" href="register.html">Войти</a>
+        <button class="burger" type="button" aria-label="Меню"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero: ультражирный сжатый дисплей + тонкий serif -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-top">
+        <span class="label label--accent">Церемониальная матча · порционная заморозка</span>
+        <span class="label">Nº 001 — Matcha Ice</span>
+      </div>
+      <h1 class="display">Матча,<br />отлитая в&nbsp;лёд</h1>
+      <div class="hero-lead">
+        <p>Никакого венчика, порошка и комков — только чистый вкус, отмеренный в один кубик.</p>
+        <div class="hero-cta">
+          <a class="btn btn--dark" href="catalog.html">Смотреть каталог</a>
+          <a class="btn" href="about.html">Как это работает</a>
+        </div>
+      </div>
+      <figure class="hero-figure reveal">
+        <img src="img/hero-wide.jpg" alt="Кубик матчи Ready. Matcha Ice во всплеске зелёного чая" />
+        <figcaption class="cap">100% натурально · без сахара · 200 г</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Спек-полоса -->
+  <div class="wrap">
+    <div class="specs">
+      <div class="spec"><div class="k">9</div><div class="v">кубиков в упаковке</div></div>
+      <div class="spec"><div class="k">200 г</div><div class="v">масса нетто</div></div>
+      <div class="spec"><div class="k">−18°</div><div class="v">режим хранения</div></div>
+      <div class="spec"><div class="k">0 г</div><div class="v">добавленного сахара</div></div>
+    </div>
+  </div>
+
+  <!-- Editorial-тизер «О продукте» -->
+  <section class="section">
+    <div class="wrap editorial-grid">
+      <div>
+        <span class="label label--accent">О продукте</span>
+        <h2 class="display" style="font-size:clamp(34px,5vw,56px);">Ритуал без ритуала</h2>
+        <p style="margin-top:24px;"><a class="btn" href="about.html">Читать историю</a></p>
+      </div>
+      <div class="body">
+        <p>Мы сохранили качество церемониального сорта и убрали всё остальное: каждый кубик — это уже отмеренная, взбитая и замороженная порция.</p>
+        <figure class="editorial-figure reveal">
+          <img src="img/vortex.jpg" alt="Кубик матчи в крем-водовороте" />
+          <figcaption class="label">Церемониальный сорт · крупный план</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Тизер каталога: слайдер сортов -->
+  <section class="section" style="padding-top:0;">
+    <div class="wrap">
+      <span class="label label--accent">Каталог</span>
+      <h2 class="display" style="font-size:clamp(34px,5vw,56px);margin-bottom:36px;">Три сорта</h2>
+
+      <div class="sort-slider reveal" data-slider>
+        <div class="slider-media">
+          <img class="slide-img active" src="img/row-1.jpg" alt="Кубик матчи Classic" />
+          <img class="slide-img" src="img/row-2.jpg" alt="Кубик матчи Premium Ceremonial" />
+          <img class="slide-img" src="img/row-3.jpg" alt="Кубик матчи Latte Blend" />
+        </div>
+        <div class="slider-info">
+          <div class="slide-info active" data-index="0">
+            <span class="label label--accent">Сорт 01 · ежедневная матча</span>
+            <p class="slide-name">Classic</p>
+            <p class="slide-desc">Сбалансированная матча для ежедневного латте и воды. Мягкий, узнаваемый вкус без горечи.</p>
+            <div class="slide-price">690 ₽ <span class="label">/ 200 г · 9 кубиков</span></div>
+            <div class="slide-cta">
+              <button class="btn btn--dark" type="button" data-add data-id="classic" data-name="Classic" data-price="690" data-img="img/row-1.jpg">В корзину</button>
+              <a class="btn" href="catalog.html">Подробнее</a>
+            </div>
+          </div>
+          <div class="slide-info" data-index="1">
+            <span class="label label--accent">Сорт 02 · хит продаж · grade A</span>
+            <p class="slide-name">Premium Ceremonial</p>
+            <p class="slide-desc">Матча первого сбора, тэнча из-под тени. Насыщенный умами и яркий цвет для напитка на воде.</p>
+            <div class="slide-price">990 ₽ <span class="label">/ 200 г · 9 кубиков</span></div>
+            <div class="slide-cta">
+              <button class="btn btn--dark" type="button" data-add data-id="premium" data-name="Premium Ceremonial" data-price="990" data-img="img/row-2.jpg">В корзину</button>
+              <a class="btn" href="catalog.html">Подробнее</a>
+            </div>
+          </div>
+          <div class="slide-info" data-index="2">
+            <span class="label label--accent">Сорт 03 · для молока</span>
+            <p class="slide-name">Latte Blend</p>
+            <p class="slide-desc">Плотный купаж, раскрывается в молоке и растительных альтернативах. Идеален для айс-латте.</p>
+            <div class="slide-price">790 ₽ <span class="label">/ 200 г · 9 кубиков</span></div>
+            <div class="slide-cta">
+              <button class="btn btn--dark" type="button" data-add data-id="latte" data-name="Latte Blend" data-price="790" data-img="img/row-3.jpg">В корзину</button>
+              <a class="btn" href="catalog.html">Подробнее</a>
+            </div>
+          </div>
+
+          <div class="slider-controls">
+            <button class="slider-arrow" type="button" data-prev aria-label="Предыдущий сорт">←</button>
+            <div class="slider-dots">
+              <button class="dot active" type="button" data-goto="0" aria-label="Сорт 1"></button>
+              <button class="dot" type="button" data-goto="1" aria-label="Сорт 2"></button>
+              <button class="dot" type="button" data-goto="2" aria-label="Сорт 3"></button>
+            </div>
+            <button class="slider-arrow" type="button" data-next aria-label="Следующий сорт">→</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Атмосферный градиент-брейк: только градиент и watermark (реф: Dark Gradient Section) -->
+  <div class="gradient-break" aria-hidden="true">
+    <span class="watermark">Ready.</span>
+  </div>
+
+  <!-- Newsletter -->
+  <section class="section">
+    <div class="wrap news">
+      <div>
+        <span class="label label--accent">Рассылка</span>
+        <h2 class="display" style="font-size:clamp(30px,4vw,52px);">−10% на первый заказ</h2>
+        <p class="editorial-sub">Промокод и рецепты матча-напитков. Одно письмо в неделю, без спама.</p>
+      </div>
+      <div>
+        <form data-demo novalidate>
+          <div class="subscribe">
+            <input type="email" placeholder="ВАШ E-MAIL" required />
+            <button type="submit">Подписаться</button>
+          </div>
+          <label class="consent">
+            <input type="checkbox" required />
+            <span>Я даю <a href="privacy.html">согласие на обработку персональных данных</a> и принимаю политику конфиденциальности.</span>
+          </label>
+          <div class="form-note" role="status"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <div class="brand">Ready<span style="color:var(--mocha)">.</span></div>
+          <p style="max-width:340px;font-size:14px;color:rgba(255,255,255,0.6);">Церемониальная матча, отлитая в лёд. Порционная заморозка, японское сырьё, доставка по России.</p>
+        </div>
+        <div>
+          <h4>Навигация</h4>
+          <ul>
+            <li><a href="catalog.html">Каталог</a></li>
+            <li><a href="about.html">О матче</a></li>
+            <li><a href="delivery.html">Доставка и оплата</a></li>
+            <li><a href="contacts.html">Контакты</a></li>
+            <li><a href="cart.html">Корзина</a></li>
+            <li><a href="account.html">Личный кабинет</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Документы</h4>
+          <ul>
+            <li><a href="privacy.html">Политика конфиденциальности</a></li>
+            <li><a href="offer.html">Публичная оферта</a></li>
+            <li><a href="returns.html">Правила возврата</a></li>
+            <li><a href="contacts.html">Реквизиты</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="requisites">
+          ИП Иванова А. А. · ИНН 770000000000 · ОГРНИП 300000000000000<br />
+          123456, г. Москва, ул. Примерная, д. 1, оф. 10 · info@readyice.ru<br />
+          <em>Реквизиты приведены как образец для прототипа.</em>
+        </div>
+        <div>© 2026 Ready. Matcha Ice</div>
+      </div>
+    </div>
+  </footer>
+
+  <div class="cookie">
+    <p>Мы используем cookie для работы сайта и аналитики. Подробнее — в <a href="privacy.html">политике конфиденциальности</a>.</p>
+    <div class="cookie-actions">
+      <button class="btn" data-cookie type="button">Отклонить</button>
+      <button class="btn btn--dark" data-cookie type="button">Принять</button>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

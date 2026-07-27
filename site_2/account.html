@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Личный кабинет — Ready. Matcha Ice</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@800;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="demo-strip">Демонстрационный прототип · Страница-макет с демо-данными</div>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html">Ready<span>.</span></a>
+      <ul class="nav-pill">
+        <li><a href="catalog.html">Каталог</a></li>
+        <li><a href="about.html">О матче</a></li>
+        <li><a href="delivery.html">Доставка</a></li>
+        <li><a href="contacts.html">Контакты</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a class="cart-btn" href="cart.html">Корзина (<span data-cart-count>0</span>)</a>
+        <a class="cart-btn" href="register.html">Войти</a>
+        <button class="burger" type="button" aria-label="Меню"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <section class="page-hero">
+    <div class="wrap">
+      <div class="breadcrumb"><a href="index.html">Главная</a> — Личный кабинет</div>
+      <span class="label label--accent">Демо-профиль</span>
+      <h1>Кабинет</h1>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap account-grid">
+      <div>
+        <div class="contact-card" style="margin-bottom:24px;">
+          <h3>Профиль</h3>
+          <p style="font-size:15px;line-height:1.9;margin:0 0 16px;">
+            Иван Матчаев<br />
+            ivan@example.ru<br />
+            +7 (900) 000-00-00
+          </p>
+          <button class="btn" type="button">Выйти</button>
+        </div>
+        <div class="contact-card">
+          <h3>Адрес доставки</h3>
+          <p style="font-size:15px;margin:0;">123456, г. Москва,<br />ул. Примерная, д. 1, кв. 2</p>
+        </div>
+      </div>
+      <div class="contact-card">
+        <h3>История заказов</h3>
+        <table class="data-table">
+          <tr><th>№</th><th>Дата</th><th>Состав</th><th>Сумма</th><th>Статус</th></tr>
+          <tr><td>1042</td><td>02.07.2026</td><td>Premium Ceremonial ×2</td><td>1 980 ₽</td><td><span class="status-pill">Доставлен</span></td></tr>
+          <tr><td>1057</td><td>12.07.2026</td><td>Classic ×1 · Latte ×1</td><td>1 480 ₽</td><td><span class="status-pill">В пути</span></td></tr>
+        </table>
+        <p style="font-size:13px;color:var(--muted);margin:14px 0 0;">Заказы — демонстрационные данные макета.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-bottom" style="border:none;margin:0;padding:0;">
+        <div class="requisites">
+          ИП Иванова А. А. · ИНН 770000000000 · ОГРНИП 300000000000000 · info@readyice.ru<br />
+          <a href="privacy.html">Политика конфиденциальности</a> · <a href="offer.html">Оферта</a> · <a href="returns.html">Возврат</a> · <a href="contacts.html">Контакты</a>
+        </div>
+        <div>© 2026 Ready. Matcha Ice</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

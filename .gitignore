@@ -1,0 +1,12 @@
+# Личный учебный проект — не часть репозитория Ready. Matcha Ice
+site_3/
+
+# Дублирующий архив (уже есть site_1/ и site_2/ как каталоги)
+sites.zip
+
+# Готовые презентации — большие бинарники, генерируются build_pptx.py
+presentations/
+
+
+# Локальные настройки Claude Code (не для публичного репо)
+.claude/settings.local.json

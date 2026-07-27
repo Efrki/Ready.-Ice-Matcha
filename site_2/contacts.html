@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Контакты и реквизиты — Ready. Matcha Ice</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@800;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="demo-strip">Демонстрационный прототип · Реквизиты — образец · Форма не отправляет данные</div>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html">Ready<span>.</span></a>
+      <ul class="nav-pill">
+        <li><a href="catalog.html">Каталог</a></li>
+        <li><a href="about.html">О матче</a></li>
+        <li><a href="delivery.html">Доставка</a></li>
+        <li><a class="active" href="contacts.html">Контакты</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a class="cart-btn" href="cart.html">Корзина (<span data-cart-count>0</span>)</a>
+        <a class="cart-btn" href="register.html">Войти</a>
+        <button class="burger" type="button" aria-label="Меню"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <section class="page-hero">
+    <div class="wrap">
+      <div class="breadcrumb"><a href="index.html">Главная</a> — Контакты</div>
+      <span class="label label--accent">Связаться с нами</span>
+      <h1>Контакты и реквизиты</h1>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div>
+        <div class="contact-card" style="margin-bottom:24px;">
+          <h3>Реквизиты продавца</h3>
+          <p style="font-size:15px;line-height:1.9;margin:0;">
+            ИП Иванова Анна Александровна<br />
+            ИНН 770000000000<br />
+            ОГРНИП 300000000000000<br />
+            Адрес: 123456, г. Москва, ул. Примерная, д. 1, оф. 10<br />
+            E-mail: info@readyice.ru<br />
+            Телефон: +7 (900) 000-00-00
+          </p>
+        </div>
+        <div class="contact-card">
+          <h3>Режим работы</h3>
+          <p style="font-size:15px;margin:0;">Пн–Пт: 10:00–19:00 (МСК)<br />Сб–Вс: обработка заказов онлайн</p>
+        </div>
+      </div>
+
+      <div class="contact-card">
+        <h3>Написать нам</h3>
+        <form class="form-grid" data-demo novalidate>
+          <input type="text" placeholder="Ваше имя" required />
+          <input type="email" placeholder="E-mail для ответа" required />
+          <textarea placeholder="Сообщение" required></textarea>
+          <label class="consent">
+            <input type="checkbox" required />
+            <span>Я даю <a href="privacy.html">согласие на обработку персональных данных</a> и принимаю политику конфиденциальности.</span>
+          </label>
+          <button class="btn btn--dark" type="submit">Отправить</button>
+          <div class="form-note" role="status"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-bottom" style="border:none;margin:0;padding:0;">
+        <div class="requisites">
+          ИП Иванова А. А. · ИНН 770000000000 · ОГРНИП 300000000000000 · info@readyice.ru<br />
+          <a href="privacy.html">Политика конфиденциальности</a> · <a href="offer.html">Оферта</a> · <a href="returns.html">Возврат</a> · <a href="contacts.html">Контакты</a>
+        </div>
+        <div>© 2026 Ready. Matcha Ice</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
