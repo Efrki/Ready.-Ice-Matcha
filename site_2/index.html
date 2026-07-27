@@ -45,6 +45,16 @@
           <span data-line-text="coffee">Nº 002 — Coffee Ice</span>
         </span>
       </div>
+      <!-- Переключатель дублируется здесь, а не только в слайдере ниже: всё,
+           что он меняет, видно уже на первом экране, а прокручивать до
+           контрола, чтобы понять, что у сайта две линейки, — поздно. -->
+      <div class="hero-switch">
+        <span class="label">Линейка</span>
+        <div class="line-switch" role="group" aria-label="Линейка вкусов">
+          <button type="button" data-line-set="matcha" aria-pressed="true">Матча</button>
+          <button type="button" data-line-set="coffee" aria-pressed="false">Кофе-матча</button>
+        </div>
+      </div>
       <h1 class="display">
         <span data-line-text="matcha">Матча,<br />отлитая в&nbsp;лёд</span>
         <!-- Вторая строка совпадает с матчей дословно: «ОТЛИТЫЙ В ЛЁД» на пиксель
@@ -84,6 +94,14 @@
     </div>
   </div>
 
+  <!-- Бегущая строка. Трек продублирован дважды: сдвиг на −50% даёт бесшовный луп. -->
+  <div class="marquee">
+    <div class="marquee-track">
+      <span data-line-text="matcha">Церемониальная матча</span><span data-line-text="coffee">Кофе на церемониальной матче</span><span>Без сахара и консервантов</span><span>Готово за 30 секунд</span><span>Доставка по России</span>
+      <span data-line-text="matcha">Церемониальная матча</span><span data-line-text="coffee">Кофе на церемониальной матче</span><span>Без сахара и консервантов</span><span>Готово за 30 секунд</span><span>Доставка по России</span>
+    </div>
+  </div>
+
   <!-- Editorial-тизер «О продукте» -->
   <section class="section">
     <div class="wrap editorial-grid">
@@ -111,14 +129,42 @@
     </div>
   </section>
 
+  <!-- «Почему Ready.» — перенос из site_1. На главной не было ни одного блока
+       с аргументами: страница шла от истории сразу к цене. -->
+  <section class="section section--tint">
+    <div class="wrap">
+      <span class="label label--accent">Почему Ready.</span>
+      <h2 class="display" style="font-size:clamp(34px,5vw,56px);">Матча без ритуальных хлопот</h2>
+      <div class="steps">
+        <div class="step reveal">
+          <div class="n">Состав</div>
+          <h3>100% натурально</h3>
+          <p>Только матча и вода. Без сахара, красителей, консервантов и ароматизаторов.</p>
+        </div>
+        <div class="step reveal">
+          <div class="n">Основа</div>
+          <h3>Для любых напитков</h3>
+          <p>Вода, молоко, растительные альтернативы, смузи, коктейли — кубик расходится равномерно.</p>
+        </div>
+        <div class="step reveal">
+          <div class="n">Время</div>
+          <h3>Готово за 30 секунд</h3>
+          <p>Ни венчика, ни комков, ни просеивания. Один кубик — одна порция напитка.</p>
+        </div>
+      </div>
+      <p style="margin-top:48px;"><a class="btn" href="about.html">Узнать больше о матче</a></p>
+    </div>
+  </section>
+
   <!-- Тизер каталога: слайдер сортов -->
-  <section class="section" style="padding-top:0;">
+  <section class="section">
     <div class="wrap">
       <span class="label label--accent">Каталог</span>
       <h2 class="display" style="font-size:clamp(34px,5vw,56px);margin-bottom:36px;">Два вкуса</h2>
 
       <!-- Слайдер сортов и есть переключатель линейки: выбранный слайд задаёт
-           тему всего сайта, поэтому вместо точек — именованные табы. -->
+           тему всего сайта, поэтому вместо точек — тот же именованный
+           переключатель, что в герое. Оба контрола синхронны. -->
       <div class="sort-slider reveal" data-slider>
         <div class="slider-media">
           <img class="slide-img active" src="img/row-matcha.jpg" alt="Кубик матчи Ready. во всплеске зелёного чая" />
@@ -147,12 +193,10 @@
           </div>
 
           <div class="slider-controls">
-            <button class="slider-arrow" type="button" data-prev aria-label="Другой вкус">←</button>
             <div class="line-switch" role="group" aria-label="Линейка вкусов">
               <button type="button" data-line-set="matcha" aria-pressed="true">Матча</button>
               <button type="button" data-line-set="coffee" aria-pressed="false">Кофе-матча</button>
             </div>
-            <button class="slider-arrow" type="button" data-next aria-label="Другой вкус">→</button>
           </div>
         </div>
       </div>
@@ -171,6 +215,29 @@
            data-poster-coffee="img/video-poster-coffee.jpg"></video>
     <span class="watermark">Ready.</span>
   </div>
+
+  <!-- Тизер доставки — перенос из site_1. Сроки и порог бесплатной доставки
+       снимают главное возражение до корзины, а не после. -->
+  <section class="section">
+    <div class="wrap split split--delivery">
+      <div>
+        <span class="label label--accent">Доставка и оплата</span>
+        <h2 class="display" style="font-size:clamp(34px,5vw,56px);">Привезём замороженным</h2>
+        <p class="editorial-sub">Термоупаковка с хладоэлементами по всей России. Оплата онлайн или при получении.</p>
+        <ul class="info-list">
+          <li><span>Курьер по Москве и СПб</span><b>1–2 дня</b></li>
+          <li><span>СДЭК по России</span><b>2–5 дней</b></li>
+          <li><span>Бесплатно от</span><b>2 500 ₽</b></li>
+        </ul>
+        <p style="margin-top:28px;"><a class="btn" href="delivery.html">Условия доставки</a></p>
+      </div>
+      <div class="card-block reveal">
+        <h3>Храните правильно</h3>
+        <p>Кубики остаются свежими 12 месяцев при −18°C. После доставки сразу уберите упаковку в морозильную камеру.</p>
+        <p>Повторно замораживать оттаявшие кубики не стоит: лёд теряет структуру, а вкус — плотность.</p>
+      </div>
+    </div>
+  </section>
 
   <!-- Newsletter -->
   <section class="section">
