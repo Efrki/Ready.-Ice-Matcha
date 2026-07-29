@@ -18,6 +18,10 @@ const (
 )
 
 func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
+	if !s.authLimiter.allow("register:" + clientIP(r)) {
+		jsonError(w, http.StatusTooManyRequests, "Слишком много попыток. Подождите несколько минут.")
+		return
+	}
 	var in struct {
 		Name     string `json:"name"`
 		Email    string `json:"email"`
@@ -69,6 +73,11 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
+	// Ключевая защита от перебора пароля: считаем попытки по IP.
+	if !s.authLimiter.allow("login:" + clientIP(r)) {
+		jsonError(w, http.StatusTooManyRequests, "Слишком много попыток входа. Подождите несколько минут.")
+		return
+	}
 	var in struct {
 		Email    string `json:"email"`
 		Password string `json:"password"`

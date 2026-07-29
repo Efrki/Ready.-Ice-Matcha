@@ -3,6 +3,7 @@ package web
 import (
 	"encoding/json"
 	"log"
+	"mime"
 	"net/http"
 )
 
@@ -31,6 +32,13 @@ func serverError(w http.ResponseWriter, err error) {
 // readJSON читает тело запроса в dst. Лимит 1 МБ — от случайных
 // и злонамеренных гигантских тел.
 func readJSON(w http.ResponseWriter, r *http.Request, dst any) bool {
+	// Требуем Content-Type: application/json. Заодно это отсекает CSRF
+	// через сторонние HTML-формы — они такой тип отправить не могут.
+	mediaType, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	if err != nil || mediaType != "application/json" {
+		jsonError(w, http.StatusUnsupportedMediaType, "Ожидается формат application/json.")
+		return false
+	}
 	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
 	if err := json.NewDecoder(r.Body).Decode(dst); err != nil {
 		jsonError(w, http.StatusBadRequest, "Некорректный запрос.")
