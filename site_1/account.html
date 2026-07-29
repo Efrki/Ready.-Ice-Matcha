@@ -55,6 +55,23 @@
         <div data-orders>Загрузка…</div>
       </div>
     </div>
+
+    <div class="wrap" style="margin-top:28px;">
+      <div class="contact-card">
+        <h3>Поддержка</h3>
+        <div data-tickets>Загрузка…</div>
+        <div data-ticket-thread></div>
+        <form class="form-grid" data-ticket-form style="margin-top:18px;">
+          <input type="text" name="subject" placeholder="Тема обращения" required />
+          <select name="order_id">
+            <option value="">Без привязки к заказу</option>
+          </select>
+          <textarea name="message" placeholder="Опишите вопрос или проблему" required></textarea>
+          <button class="btn btn--primary" type="submit">Создать обращение</button>
+          <div class="form-note" role="status"></div>
+        </form>
+      </div>
+    </div>
   </section>
 
   <footer class="site-footer">
@@ -71,5 +88,6 @@
 
   <script src="js/main.js"></script>
   <script src="js/account.js"></script>
+  <script src="js/tickets.js"></script>
 </body>
 </html>

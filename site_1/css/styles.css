@@ -497,6 +497,12 @@ html[data-line="coffee"] [data-line-text="matcha"] { display: none; }
 .form-note.ok { color: var(--accent-soft); }
 .form-note.err { color: #c0392b; }
 
+/* Переписка в тикете поддержки (личный кабинет) */
+.ticket-thread { margin: 18px 0; border-top: 1px solid var(--hairline); padding-top: 16px; }
+.ticket-msg { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: rgba(20, 51, 31, 0.05); font-size: 14px; }
+.ticket-msg--support { background: rgba(122, 92, 57, 0.10); }
+.ticket-msg small { display: block; color: rgba(20, 51, 31, 0.55); margin-bottom: 4px; }
+
 /* ---------- Footer ---------- */
 .site-footer { background: var(--ink-line); color: rgba(255, 255, 255, 0.78); padding: 64px 0 28px; }
 .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 40px; }
