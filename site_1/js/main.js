@@ -67,6 +67,19 @@
     });
   });
 
+  /* ---------- Шапка: «Войти» превращается в имя вошедшего ---------- */
+  fetch("/api/me")
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (user) {
+      if (!user) return;
+      document.querySelectorAll('.nav-actions a[href="register.html"]').forEach(function (a) {
+        a.textContent = user.name;
+        a.setAttribute("href", "account.html");
+        a.setAttribute("title", "Личный кабинет");
+      });
+    })
+    .catch(function () {}); /* открыто как file:// или сервер лёг — остаётся «Войти» */
+
   /* ---------- Демо-формы ---------- */
   document.querySelectorAll("form[data-demo]").forEach(function (form) {
     form.addEventListener("submit", function (e) {

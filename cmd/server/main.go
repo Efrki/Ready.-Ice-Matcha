@@ -11,6 +11,8 @@ import (
 	"github.com/pressly/goose/v3"
 
 	"readyice/db"
+	"readyice/internal/store"
+	"readyice/internal/web"
 )
 
 func main() {
@@ -34,12 +36,11 @@ func main() {
 		log.Fatal("миграции: ", err)
 	}
 
-	mux := http.NewServeMux()
-	// Статика site_1: / отдаёт index.html, остальные пути — файлы как есть.
-	mux.Handle("/", http.FileServer(http.Dir("site_1")))
+	// Все маршруты (API + статика site_1) собираются в пакете web.
+	handler := web.New(store.New(conn), "site_1")
 
 	log.Printf("сервер запущен: http://localhost%s", addr)
-	if err := http.ListenAndServe(addr, mux); err != nil {
+	if err := http.ListenAndServe(addr, handler); err != nil {
 		log.Fatal(err)
 	}
 }
