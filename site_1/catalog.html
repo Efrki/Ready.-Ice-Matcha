@@ -13,8 +13,6 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <div class="demo-strip">Демонстрационный прототип. Формы не отправляют данные, оплата не подключена.</div>
-
   <header class="site-header">
     <div class="wrap nav">
       <a class="brand" href="index.html">Ready<span>.</span></a>
@@ -40,56 +38,11 @@
     </div>
   </section>
 
-  <!-- Полные карточки товаров с юр-полями. Обе линейки в каталоге всегда:
-       переключатель выше меняет подачу и витрину, но не прячет товар. -->
+  <!-- Карточки товаров рендерит js/catalog.js из GET /api/products:
+       цены и описания живут в БД, у HTML один источник правды. -->
   <section class="section">
     <div class="wrap">
-      <div class="products-grid products-grid--pair">
-
-        <article class="card reveal">
-          <div class="card-media matcha">
-            <img src="img/flavor-matcha.jpg" alt="Кубик матчи Ready. во всплеске зелёного чая" />
-            <span class="badge">Хит продаж</span>
-          </div>
-          <div class="card-body">
-            <h3>Матча</h3>
-            <div class="card-tags"><span class="tag">9 кубиков</span><span class="tag">3 блистера</span><span class="tag">без сахара</span></div>
-            <p class="card-desc">Церемониальная матча первого сбора, тэнча из-под тени. Насыщенный умами и яркий цвет — для воды, молока и растительных основ.</p>
-            <div class="card-legal">
-              <b>Состав:</b> японская церемониальная матча первого сбора (Camellia sinensis), питьевая вода.<br />
-              <b>Упаковка:</b> 9 кубиков — 3 блистера по 3, кубик ≈3 см. Каждая ячейка запаяна фольгой отдельно.<br />
-              <b>Хранение:</b> −18°C, срок годности 12 мес.<br />
-              <b>Возврат:</b> 7 дней, дистанционно — согласно правилам.
-            </div>
-            <div class="card-foot">
-              <div class="price">690 ₽ <small>/ уп.</small></div>
-              <button class="btn btn--primary" type="button" data-add data-id="matcha" data-name="Матча" data-price="690" data-img="img/flavor-matcha.jpg">В корзину</button>
-            </div>
-          </div>
-        </article>
-
-        <article class="card reveal">
-          <div class="card-media coffee">
-            <img src="img/flavor-coffee.jpg" alt="Кубик кофе-матчи Ready. во всплеске кофе" />
-          </div>
-          <div class="card-body">
-            <h3>Кофе-матча</h3>
-            <div class="card-tags"><span class="tag">9 кубиков</span><span class="tag">3 блистера</span><span class="tag">без сахара</span></div>
-            <p class="card-desc">Та же матча плюс обжаренный кофе. Плотный, слегка ореховый вкус — раскрывается в молоке и растительных альтернативах, идеален для айс-латте.</p>
-            <div class="card-legal">
-              <b>Состав:</b> японская матча (Camellia sinensis), кофе (арабика), питьевая вода.<br />
-              <b>Упаковка:</b> 9 кубиков — 3 блистера по 3, кубик ≈3 см. Каждая ячейка запаяна фольгой отдельно.<br />
-              <b>Хранение:</b> −18°C, срок годности 12 мес.<br />
-              <b>Возврат:</b> 7 дней, дистанционно — согласно правилам.
-            </div>
-            <div class="card-foot">
-              <div class="price">790 ₽ <small>/ уп.</small></div>
-              <button class="btn btn--primary" type="button" data-add data-id="coffee" data-name="Кофе-матча" data-price="790" data-img="img/flavor-coffee.jpg">В корзину</button>
-            </div>
-          </div>
-        </article>
-
-      </div>
+      <div class="products-grid products-grid--pair" data-products></div>
     </div>
   </section>
 
@@ -179,5 +132,6 @@
   </div>
 
   <script src="js/main.js"></script>
+  <script src="js/catalog.js"></script>
 </body>
 </html>
