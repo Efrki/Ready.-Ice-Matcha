@@ -12,3 +12,5 @@ presentations/
 # Локальные настройки Claude Code (не для публичного репо)
 .claude/settings.local.json
 .DS_Store
+# Бинарник сервера (go build кладёт его в корень)
+/server
