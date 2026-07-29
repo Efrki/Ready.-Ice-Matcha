@@ -588,7 +588,7 @@ html[data-line="coffee"] [data-line-text="matcha"] { display: none; }
 }
 .contact-card h3 { font-family: var(--font-sans); font-size: 16px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent-warm); }
 .form-grid { display: grid; gap: 14px; }
-.form-grid input:not([type="checkbox"]), .form-grid textarea {
+.form-grid input:not([type="checkbox"]), .form-grid textarea, .form-grid select {
   width: 100%;
   border: 1px solid var(--hairline);
   border-radius: 12px;
