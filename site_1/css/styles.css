@@ -265,6 +265,21 @@ a.cart-btn:hover { text-decoration: none; background: var(--accent); color: var(
 html[data-line="matcha"] [data-line-text="coffee"],
 html[data-line="coffee"] [data-line-text="matcha"] { display: none; }
 
+/* В hero оба варианта текста лежат в одной grid-ячейке: высота блока —
+   всегда по более длинному варианту, поэтому при переключении линейки
+   колонка не меняет высоту и фото остаётся на месте. Неактивный вариант
+   прячем через visibility (место занимает), а не display (выпал бы из
+   потока — и всё снова прыгало бы). */
+.hero h1,
+.hero-sub { display: grid; }
+.hero h1 > [data-line-text],
+.hero-sub > [data-line-text] { grid-area: 1 / 1; }
+html[data-line="matcha"] .hero [data-line-text="coffee"],
+html[data-line="coffee"] .hero [data-line-text="matcha"] {
+  display: block;
+  visibility: hidden;
+}
+
 .line-switch {
   display: inline-flex;
   gap: 4px;
@@ -460,13 +475,6 @@ html[data-line="coffee"] [data-line-text="matcha"] { display: none; }
 }
 .card-block h3 { color: #fff; }
 .card-block p { color: rgba(255, 255, 255, 0.82); }
-.card-block-cube {
-  width: 150px;
-  flex-shrink: 0;
-  /* нижний край волны растворяется в тёмном фоне — кубик «парит» */
-  -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 96%);
-  mask-image: linear-gradient(to bottom, #000 62%, transparent 96%);
-}
 
 /* ---------- Newsletter ---------- */
 .newsletter { background: var(--accent-deep); color: var(--paper); border-radius: 28px; padding: 56px; text-align: center; }
