@@ -3,17 +3,24 @@ package web
 
 import (
 	"net/http"
+	"time"
 
 	"readyice/internal/store"
 )
 
 type Server struct {
 	store *store.Store
+	// Защита от перебора пароля и массовой регистрации: не больше
+	// 10 попыток входа/регистрации с одного IP за 10 минут.
+	authLimiter *rateLimiter
 }
 
 // New собирает все маршруты приложения: API + статика сайта.
 func New(st *store.Store, staticDir string) http.Handler {
-	s := &Server{store: st}
+	s := &Server{
+		store:       st,
+		authLimiter: newRateLimiter(10, 10*time.Minute),
+	}
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("POST /api/register", s.handleRegister)
@@ -29,5 +36,7 @@ func New(st *store.Store, staticDir string) http.Handler {
 	mux.HandleFunc("POST /api/tickets/{id}/messages", s.handleAddTicketMessage)
 
 	mux.Handle("/", http.FileServer(http.Dir(staticDir)))
-	return mux
+
+	// Заголовки безопасности навешиваем на всё — и на API, и на статику.
+	return securityHeaders(mux)
 }
