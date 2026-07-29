@@ -169,26 +169,28 @@
   }
   renderBadge();
 
-  document.querySelectorAll("[data-add]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var cart = getCart();
-      var id = btn.getAttribute("data-id");
-      var item = null;
-      for (var i = 0; i < cart.length; i++) if (cart[i].id === id) item = cart[i];
-      if (item) item.qty += 1;
-      else cart.push({
-        id: id,
-        name: btn.getAttribute("data-name"),
-        price: +btn.getAttribute("data-price"),
-        img: btn.getAttribute("data-img") || "",
-        qty: 1
-      });
-      saveCart(cart);
-      var old = btn.textContent;
-      btn.textContent = "Добавлено ✓";
-      btn.disabled = true;
-      setTimeout(function () { btn.textContent = old; btn.disabled = false; }, 1100);
+  /* Делегирование на документ: карточки каталога рендерятся из API уже
+     после загрузки страницы, слушать сами кнопки было бы поздно. */
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-add]");
+    if (!btn) return;
+    var cart = getCart();
+    var id = btn.getAttribute("data-id");
+    var item = null;
+    for (var i = 0; i < cart.length; i++) if (cart[i].id === id) item = cart[i];
+    if (item) item.qty += 1;
+    else cart.push({
+      id: id,
+      name: btn.getAttribute("data-name"),
+      price: +btn.getAttribute("data-price"),
+      img: btn.getAttribute("data-img") || "",
+      qty: 1
     });
+    saveCart(cart);
+    var old = btn.textContent;
+    btn.textContent = "Добавлено ✓";
+    btn.disabled = true;
+    setTimeout(function () { btn.textContent = old; btn.disabled = false; }, 1100);
   });
 
   /* Страница корзины */
