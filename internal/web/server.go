@@ -22,6 +22,7 @@ func New(st *store.Store, staticDir string) http.Handler {
 	mux.HandleFunc("GET /api/me", s.handleMe)
 	mux.HandleFunc("GET /api/products", s.handleProducts)
 	mux.HandleFunc("POST /api/orders", s.handleCreateOrder)
+	mux.HandleFunc("GET /api/me/orders", s.handleMyOrders)
 
 	mux.Handle("/", http.FileServer(http.Dir(staticDir)))
 	return mux

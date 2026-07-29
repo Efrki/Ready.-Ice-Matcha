@@ -12,8 +12,6 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <div class="demo-strip">Демонстрационный прототип · Страница-макет с демо-данными</div>
-
   <header class="site-header">
     <div class="wrap nav">
       <a class="brand" href="index.html">Ready<span>.</span></a>
@@ -34,7 +32,7 @@
   <section class="page-hero">
     <div class="wrap">
       <div class="breadcrumb"><a href="index.html">Главная</a> / Личный кабинет</div>
-      <p class="eyebrow">Демо-профиль</p>
+      <p class="eyebrow">Профиль покупателя</p>
       <h1>Личный кабинет</h1>
     </div>
   </section>
@@ -44,26 +42,17 @@
       <div>
         <div class="contact-card" style="margin-bottom:20px;">
           <h3>Профиль</h3>
-          <p style="font-size:15px;line-height:1.9;margin:0 0 16px;">
-            Иван Матчаев<br />
-            ivan@example.ru<br />
-            +7 (900) 000-00-00
-          </p>
-          <button class="btn btn--ghost" type="button">Выйти</button>
+          <p style="font-size:15px;line-height:1.9;margin:0 0 16px;" data-profile>Загрузка…</p>
+          <button class="btn btn--ghost" type="button" data-logout>Выйти</button>
         </div>
         <div class="contact-card">
           <h3>Адрес доставки</h3>
-          <p style="font-size:15px;margin:0;">123456, г. Москва,<br />ул. Примерная, д. 1, кв. 2</p>
+          <p style="font-size:15px;margin:0;">Адрес указывается при оформлении каждого заказа — в корзине.</p>
         </div>
       </div>
       <div class="contact-card">
         <h3>История заказов</h3>
-        <table class="data-table">
-          <tr><th>№</th><th>Дата</th><th>Состав</th><th>Сумма</th><th>Статус</th></tr>
-          <tr><td>1042</td><td>02.07.2026</td><td>Матча ×2</td><td>1 380 ₽</td><td><span class="status-pill">Доставлен</span></td></tr>
-          <tr><td>1057</td><td>12.07.2026</td><td>Матча ×1 · Кофе-матча ×1</td><td>1 480 ₽</td><td><span class="status-pill">В пути</span></td></tr>
-        </table>
-        <p style="font-size:13px;color:rgba(20,51,31,0.6);margin:14px 0 0;">Заказы — демонстрационные данные макета.</p>
+        <div data-orders>Загрузка…</div>
       </div>
     </div>
   </section>
@@ -81,5 +70,6 @@
   </footer>
 
   <script src="js/main.js"></script>
+  <script src="js/account.js"></script>
 </body>
 </html>
