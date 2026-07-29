@@ -12,8 +12,6 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <div class="demo-strip">Демонстрационный прототип · Формы не отправляют данные · Оплата не подключена</div>
-
   <header class="site-header">
     <div class="wrap nav">
       <a class="brand" href="index.html">Ready<span>.</span></a>
@@ -34,18 +32,46 @@
   <section class="page-hero">
     <div class="wrap">
       <div class="breadcrumb"><a href="index.html">Главная</a> / Корзина</div>
-      <p class="eyebrow">Демо-корзина · оплата не подключена</p>
+      <p class="eyebrow">Оплата при получении · онлайн-оплата скоро</p>
       <h1>Корзина</h1>
     </div>
   </section>
 
   <section class="section">
     <div class="wrap" style="max-width:920px;">
-      <div class="done-banner" data-cart-done hidden>
-        <b>Демо-заказ оформлен!</b> Это прототип — оплата не подключена, данные никуда не отправлены.
-        Перед реальным запуском потребуется онлайн-касса (54-ФЗ).
-      </div>
+      <div class="done-banner" data-cart-done hidden></div>
       <div data-cart-root></div>
+
+      <!-- Форма оформления: видна, когда в корзине есть товары (js/cart.js) -->
+      <form class="contact-card" data-checkout-form hidden style="margin-top:28px;">
+        <h3>Оформление заказа</h3>
+        <div class="form-grid">
+          <input type="text" name="name" placeholder="Имя получателя" autocomplete="name" required />
+          <input type="email" name="email" placeholder="E-mail — на него придёт чек" autocomplete="email" required />
+          <input type="tel" name="phone" placeholder="Телефон" autocomplete="tel" required />
+          <select name="delivery_method">
+            <option value="courier_msk_spb">Курьер по Москве и СПб — 300 ₽</option>
+            <option value="cdek_pickup">СДЭК до пункта выдачи — 350 ₽</option>
+            <option value="cdek_courier">Курьер СДЭК до двери — 500 ₽</option>
+          </select>
+          <input type="text" name="city" placeholder="Город" autocomplete="address-level2" required />
+          <input type="text" name="address" placeholder="Улица, дом, квартира — или адрес пункта выдачи СДЭК" required />
+          <input type="text" name="postcode" placeholder="Индекс (необязательно)" autocomplete="postal-code" />
+          <textarea name="comment" placeholder="Комментарий к заказу (необязательно)"></textarea>
+        </div>
+        <p class="form-note" style="margin:10px 0 0;">Доставка бесплатна при заказе от 2 500 ₽. Оплата — при получении; онлайн-оплату подключим позже.</p>
+        <div class="cart-total"><span>Доставка</span><span data-delivery-sum>—</span></div>
+        <div class="cart-total"><span>Итого к оплате</span><span class="cart-total-sum" data-grand-total>—</span></div>
+        <label class="consent consent--dark">
+          <input type="checkbox" name="offer" required />
+          <span>Я принимаю условия <a href="offer.html">публичной оферты</a> и <a href="returns.html">правил возврата</a>.</span>
+        </label>
+        <div class="cart-actions">
+          <button class="btn btn--primary" type="submit">Оформить заказ</button>
+          <a class="btn btn--ghost" href="catalog.html">Продолжить покупки</a>
+        </div>
+        <div class="form-note" role="status" data-order-note></div>
+      </form>
     </div>
   </section>
 
@@ -62,5 +88,6 @@
   </footer>
 
   <script src="js/main.js"></script>
+  <script src="js/cart.js"></script>
 </body>
 </html>

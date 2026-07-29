@@ -160,6 +160,8 @@
   function saveCart(cart) {
     localStorage.setItem(CART_KEY, JSON.stringify(cart));
     renderBadge();
+    /* js/cart.js слушает это событие и пересчитывает доставку и итог */
+    document.dispatchEvent(new Event("cart:changed"));
   }
   function renderBadge() {
     var count = getCart().reduce(function (s, i) { return s + i.qty; }, 0);
@@ -225,16 +227,11 @@
         "</div>"
       );
     }).join("");
+    /* Оформление (контакты, доставка, оферта) — в форме [data-checkout-form]
+       на cart.html, ею управляет js/cart.js. Здесь только список. */
     cartRoot.innerHTML =
       '<div class="cart-list">' + rows + "</div>" +
-      '<div class="cart-total"><span>Итого</span><span class="cart-total-sum">' + fmt(total) + "</span></div>" +
-      '<label class="consent consent--dark"><input type="checkbox" data-cart-consent />' +
-      '<span>Я принимаю условия <a href="offer.html">публичной оферты</a> и <a href="returns.html">правил возврата</a>.</span></label>' +
-      '<div class="cart-actions">' +
-      '<button class="btn btn--primary" type="button" data-checkout>Оформить заказ</button>' +
-      '<a class="btn btn--ghost" href="catalog.html">Продолжить покупки</a>' +
-      "</div>" +
-      '<div class="form-note" role="status" data-cart-note style="color:var(--mocha)"></div>';
+      '<div class="cart-total"><span>Товары</span><span class="cart-total-sum">' + fmt(total) + "</span></div>";
   }
   if (cartRoot) {
     renderCartPage();
@@ -256,21 +253,13 @@
       } else if (t.hasAttribute("data-remove")) {
         cart = cart.filter(function (i) { return i.id !== t.getAttribute("data-remove"); });
         saveCart(cart); renderCartPage();
-      } else if (t.hasAttribute("data-checkout")) {
-        var note = cartRoot.querySelector("[data-cart-note]");
-        var consent = cartRoot.querySelector("[data-cart-consent]");
-        if (!consent.checked) {
-          note.textContent = "Отметьте согласие с офертой и правилами возврата.";
-          note.classList.remove("ok");
-          return;
-        }
-        saveCart([]);
-        renderCartPage();
-        var done = document.querySelector("[data-cart-done]");
-        if (done) done.hidden = false;
       }
     });
   }
+
+  /* Маленький мостик для js/cart.js: очистить корзину и перерисовать
+     страницу после успешного оформления заказа. */
+  window.readyCart = { save: saveCart, renderPage: renderCartPage };
 
   /* ---------- Cookie-баннер ---------- */
   var cookie = document.querySelector(".cookie");
