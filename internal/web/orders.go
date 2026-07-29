@@ -18,6 +18,20 @@ var deliveryPriceKopecks = map[string]int{
 // От этой суммы товаров доставка бесплатная.
 const freeDeliveryFromKopecks = 250000
 
+func (s *Server) handleMyOrders(w http.ResponseWriter, r *http.Request) {
+	u, err := s.currentUser(r)
+	if err != nil {
+		jsonError(w, http.StatusUnauthorized, "Вы не вошли в аккаунт.")
+		return
+	}
+	orders, err := s.store.OrdersByCustomer(r.Context(), u.ID)
+	if err != nil {
+		serverError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, orders)
+}
+
 func (s *Server) handleCreateOrder(w http.ResponseWriter, r *http.Request) {
 	var in struct {
 		Items []struct {
