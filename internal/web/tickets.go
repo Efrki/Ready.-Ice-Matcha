@@ -65,11 +65,14 @@ func (s *Server) handleMyTickets(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleTicket(w http.ResponseWriter, r *http.Request) {
-	_, ticketID, ok := s.ticketAccess(w, r)
+	u, ticketID, ok := s.ticketAccess(w, r)
 	if !ok {
 		return
 	}
-	ticket, messages, err := s.store.TicketWithMessages(r.Context(), ticketID)
+	// Внутренние заметки видит только поддержка. Клиенту они не приходят
+	// даже в ответе API — их отсекает SQL.
+	staff := store.Can(u.Role, store.SectionTickets)
+	ticket, messages, err := s.store.TicketWithMessages(r.Context(), ticketID, staff)
 	if err != nil {
 		serverError(w, err)
 		return
@@ -85,6 +88,9 @@ func (s *Server) handleAddTicketMessage(w http.ResponseWriter, r *http.Request) 
 
 	var in struct {
 		Body string `json:"body"`
+		// Внутренняя заметка «для своих». Флаг от клиента ничего не решает:
+		// не сотрудник не получит его в любом случае — см. ниже.
+		Internal bool `json:"internal"`
 	}
 	if !readJSON(w, r, &in) {
 		return
@@ -94,6 +100,7 @@ func (s *Server) handleAddTicketMessage(w http.ResponseWriter, r *http.Request) 
 		jsonError(w, http.StatusBadRequest, "Введите текст сообщения.")
 		return
 	}
+	internal := in.Internal && store.Can(u.Role, store.SectionTickets)
 
 	_, status, err := s.store.TicketMeta(r.Context(), ticketID)
 	if err != nil {
@@ -105,7 +112,7 @@ func (s *Server) handleAddTicketMessage(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	if err := s.store.AddTicketMessage(r.Context(), ticketID, u.ID, in.Body); err != nil {
+	if err := s.store.AddTicketMessage(r.Context(), ticketID, u.ID, in.Body, internal); err != nil {
 		serverError(w, err)
 		return
 	}
@@ -135,7 +142,7 @@ func (s *Server) ticketAccess(w http.ResponseWriter, r *http.Request) (store.Use
 		serverError(w, err)
 		return store.User{}, 0, false
 	}
-	if owner != u.ID && u.Role != "support" {
+	if owner != u.ID && !store.Can(u.Role, store.SectionTickets) {
 		jsonError(w, http.StatusNotFound, "Тикет не найден.")
 		return store.User{}, 0, false
 	}

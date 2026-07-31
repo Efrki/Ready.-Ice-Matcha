@@ -56,9 +56,11 @@ func (s *Store) CreateUser(ctx context.Context, email, passwordHash, name string
 
 // UserByEmail возвращает пользователя и его bcrypt-хэш для проверки пароля.
 func (s *Store) UserByEmail(ctx context.Context, email string) (User, string, error) {
+	// is_active: уволенный сотрудник не входит. Ответ вызывающему будет
+	// такой же, как «нет такого e-mail» — снаружи разницы не видно.
 	const q = `
 		SELECT id, email, name, coalesce(phone, ''), role, password_hash
-		FROM users WHERE email = $1`
+		FROM users WHERE email = $1 AND is_active`
 	var (
 		u    User
 		hash string
@@ -91,7 +93,7 @@ func (s *Store) UserByToken(ctx context.Context, token string) (User, error) {
 		SELECT u.id, u.email, u.name, coalesce(u.phone, ''), u.role
 		FROM sessions s
 		JOIN users u ON u.id = s.user_id
-		WHERE s.token = $1 AND s.expires_at > now()`
+		WHERE s.token = $1 AND s.expires_at > now() AND u.is_active`
 	var u User
 	err := s.db.QueryRowContext(ctx, q, token).
 		Scan(&u.ID, &u.Email, &u.Name, &u.Phone, &u.Role)
