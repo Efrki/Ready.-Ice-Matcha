@@ -8,18 +8,18 @@ import (
 // NewOrder — данные для создания заказа. Цены здесь уже пересчитаны
 // сервером по каталогу: клиентским ценам верить нельзя.
 type NewOrder struct {
-	CustomerID       *int64 // nil = гостевой заказ
-	RecipientName    string
-	Email            string
-	Phone            string
-	DeliveryMethod   string
-	City             string
-	Address          string
-	Postcode         string
-	Comment          string
-	SubtotalKopecks  int
-	DeliveryKopecks  int
-	Items            []NewOrderItem
+	CustomerID      *int64 // nil = гостевой заказ
+	RecipientName   string
+	Email           string
+	Phone           string
+	DeliveryMethod  string
+	City            string
+	Address         string
+	Postcode        string
+	Comment         string
+	SubtotalKopecks int
+	DeliveryKopecks int
+	Items           []NewOrderItem
 }
 
 type NewOrderItem struct {

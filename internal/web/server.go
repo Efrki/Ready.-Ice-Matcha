@@ -37,6 +37,7 @@ func New(st *store.Store, staticDir string) http.Handler {
 
 	mux.Handle("/", http.FileServer(http.Dir(staticDir)))
 
-	// Заголовки безопасности навешиваем на всё — и на API, и на статику.
-	return securityHeaders(mux)
+	// Обёртки навешиваем на всё — и на API, и на статику. Порядок: лог
+	// снаружи (видит итоговый ответ любого слоя), заголовки безопасности внутри.
+	return requestLog(securityHeaders(mux))
 }
