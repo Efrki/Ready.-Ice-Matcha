@@ -7,6 +7,22 @@
   if (!form) return;
 
   var CART_KEY = "readyice1_cart_v2";
+  var ORDER_KEY = "readyice1_order_key";
+
+  /* Ключ идемпотентности: один на текущую корзину. Пока заказ не создан,
+     ключ лежит в localStorage — повторная отправка (дважды нажали кнопку,
+     отвалилась сеть и человек нажал ещё раз) придёт с тем же ключом,
+     и сервер вернёт уже созданный заказ вместо второго такого же. */
+  function orderKey() {
+    var k = localStorage.getItem(ORDER_KEY);
+    if (!k) {
+      k = (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : String(Date.now()) + "-" + Math.random().toString(16).slice(2);
+      localStorage.setItem(ORDER_KEY, k);
+    }
+    return k;
+  }
   /* Для показа до ответа сервера; настоящий расчёт делает сервер. */
   var DELIVERY_RUB = { courier_msk_spb: 300, cdek_pickup: 350, cdek_courier: 500 };
   var FREE_FROM_RUB = 2500;
@@ -57,7 +73,8 @@
       address: form.elements.address.value.trim(),
       postcode: form.elements.postcode.value.trim(),
       comment: form.elements.comment.value.trim(),
-      offer_accepted: form.elements.offer.checked
+      offer_accepted: form.elements.offer.checked,
+      idempotency_key: orderKey()
     };
 
     btn.disabled = true;
@@ -76,7 +93,8 @@
           btn.disabled = false;
           return;
         }
-        /* Успех: корзину чистим, показываем номер заказа и сумму от сервера */
+        /* Успех: корзину чистим, ключ отпускаем — следующий заказ будет новым */
+        localStorage.removeItem(ORDER_KEY);
         window.readyCart.save([]);
         window.readyCart.renderPage();
         var done = document.querySelector("[data-cart-done]");

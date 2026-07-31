@@ -2,7 +2,11 @@ package store
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"time"
+
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 // NewOrder — данные для создания заказа. Цены здесь уже пересчитаны
@@ -20,6 +24,9 @@ type NewOrder struct {
 	SubtotalKopecks int
 	DeliveryKopecks int
 	Items           []NewOrderItem
+	// IdempotencyKey — случайная строка от браузера. Повторный запрос
+	// с тем же ключом не создаёт второй заказ, а возвращает первый.
+	IdempotencyKey string
 }
 
 type NewOrderItem struct {
@@ -29,29 +36,59 @@ type NewOrderItem struct {
 	Qty              int
 }
 
-// CreateOrder пишет заказ, его позиции и платёж «при получении»
-// одной транзакцией: либо всё, либо ничего.
-func (s *Store) CreateOrder(ctx context.Context, o NewOrder) (int64, error) {
+// CreatedOrder — результат оформления. Duplicate = true означает, что
+// заказ с таким ключом уже был: мы вернули старый, а не создали новый.
+type CreatedOrder struct {
+	ID              int64
+	SubtotalKopecks int
+	DeliveryKopecks int
+	TotalKopecks    int
+	Duplicate       bool
+}
+
+// CreateOrder пишет заказ, его позиции, платёж «при получении», списывает
+// товар со склада и заводит первое событие в истории — одной транзакцией.
+// Либо всё вместе, либо ничего: заказа без списания остатка не бывает.
+func (s *Store) CreateOrder(ctx context.Context, o NewOrder) (CreatedOrder, error) {
+	// Быстрый путь: такой ключ уже приходил — заказ создан, повторять нечего.
+	if o.IdempotencyKey != "" {
+		if existing, err := s.orderByIdempotencyKey(ctx, o.IdempotencyKey); err == nil {
+			return existing, nil
+		} else if !errors.Is(err, ErrNotFound) {
+			return CreatedOrder{}, err
+		}
+	}
+
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
-		return 0, err
+		return CreatedOrder{}, err
 	}
-	defer tx.Rollback() // после Commit это безопасный no-op
+	defer tx.Rollback() //nolint:errcheck // после Commit это безопасный no-op
 
 	var id int64
 	err = tx.QueryRowContext(ctx, `
 		INSERT INTO orders (customer_id, recipient_name, email, phone,
 		                    delivery_method, delivery_city, delivery_address,
 		                    delivery_postcode, subtotal_kopecks, delivery_kopecks,
-		                    total_kopecks, offer_accepted_at, comment)
+		                    total_kopecks, offer_accepted_at, comment,
+		                    idempotency_key)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, nullif($8, ''),
-		        $9, $10, $9::int + $10::int, now(), nullif($11, ''))
+		        $9, $10, $9::int + $10::int, now(), nullif($11, ''),
+		        nullif($12, ''))
 		RETURNING id`,
 		o.CustomerID, o.RecipientName, o.Email, o.Phone,
 		o.DeliveryMethod, o.City, o.Address, o.Postcode,
-		o.SubtotalKopecks, o.DeliveryKopecks, o.Comment).Scan(&id)
+		o.SubtotalKopecks, o.DeliveryKopecks, o.Comment,
+		o.IdempotencyKey).Scan(&id)
 	if err != nil {
-		return 0, err
+		// Гонка: два одинаковых запроса пришли одновременно, проверка выше
+		// оба пропустила, но UNIQUE-индекс пропустил только один.
+		// Проигравший забирает уже созданный заказ.
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == "23505" && o.IdempotencyKey != "" {
+			return s.orderByIdempotencyKey(ctx, o.IdempotencyKey)
+		}
+		return CreatedOrder{}, err
 	}
 
 	for _, it := range o.Items {
@@ -61,8 +98,14 @@ func (s *Store) CreateOrder(ctx context.Context, o NewOrder) (int64, error) {
 			VALUES ($1, $2, $3, $4, $5)`,
 			id, it.ProductID, it.Name, it.UnitPriceKopecks, it.Qty)
 		if err != nil {
-			return 0, err
+			return CreatedOrder{}, err
 		}
+	}
+
+	// Резерв склада внутри той же транзакции. Не хватило товара —
+	// откатывается весь заказ целиком.
+	if err := reserveStock(ctx, tx, id, o.Items); err != nil {
+		return CreatedOrder{}, err
 	}
 
 	// До подключения ЮKassa единственный способ — оплата при получении.
@@ -71,10 +114,109 @@ func (s *Store) CreateOrder(ctx context.Context, o NewOrder) (int64, error) {
 		VALUES ($1, 'on_delivery', $2)`,
 		id, o.SubtotalKopecks+o.DeliveryKopecks)
 	if err != nil {
-		return 0, err
+		return CreatedOrder{}, err
 	}
 
-	return id, tx.Commit()
+	// Первое событие истории: from_status пустой, заказа до этого не было.
+	if err := insertOrderEvent(ctx, tx, id, "", StatusNew,
+		Actor{Kind: ActorCustomer, ID: o.CustomerID}, ""); err != nil {
+		return CreatedOrder{}, err
+	}
+
+	if err := tx.Commit(); err != nil {
+		return CreatedOrder{}, err
+	}
+	return CreatedOrder{
+		ID:              id,
+		SubtotalKopecks: o.SubtotalKopecks,
+		DeliveryKopecks: o.DeliveryKopecks,
+		TotalKopecks:    o.SubtotalKopecks + o.DeliveryKopecks,
+	}, nil
+}
+
+func (s *Store) orderByIdempotencyKey(ctx context.Context, key string) (CreatedOrder, error) {
+	var o CreatedOrder
+	err := s.db.QueryRowContext(ctx, `
+		SELECT id, subtotal_kopecks, delivery_kopecks, total_kopecks
+		FROM orders WHERE idempotency_key = $1`, key).
+		Scan(&o.ID, &o.SubtotalKopecks, &o.DeliveryKopecks, &o.TotalKopecks)
+	if errors.Is(err, sql.ErrNoRows) {
+		return CreatedOrder{}, ErrNotFound
+	}
+	if err != nil {
+		return CreatedOrder{}, err
+	}
+	o.Duplicate = true
+	return o, nil
+}
+
+// ------------------------------------------------------------
+// Смена статуса
+// ------------------------------------------------------------
+
+// Кто инициировал переход — нужно для истории заказа.
+const (
+	ActorCustomer = "customer"
+	ActorStaff    = "staff"
+	ActorSystem   = "system" // вебхук оплаты, фоновый воркер
+)
+
+type Actor struct {
+	Kind string
+	ID   *int64
+}
+
+// SetOrderStatus переводит заказ в новый статус, если такой переход
+// разрешён, и пишет об этом в историю. Отмена и возврат возвращают
+// товар на склад.
+func (s *Store) SetOrderStatus(ctx context.Context, orderID int64, to string, actor Actor, note string) error {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback() //nolint:errcheck
+
+	// FOR UPDATE: пока мы решаем, разрешён ли переход, никто другой
+	// этот же заказ не тронет — иначе два сотрудника одновременно
+	// переведут его в разные статусы.
+	var from string
+	err = tx.QueryRowContext(ctx,
+		`SELECT status FROM orders WHERE id = $1 FOR UPDATE`, orderID).Scan(&from)
+	if errors.Is(err, sql.ErrNoRows) {
+		return ErrNotFound
+	}
+	if err != nil {
+		return err
+	}
+
+	if !CanTransition(from, to) {
+		return ErrBadTransition{From: from, To: to}
+	}
+
+	if _, err := tx.ExecContext(ctx,
+		`UPDATE orders SET status = $2 WHERE id = $1`, orderID, to); err != nil {
+		return err
+	}
+
+	if stockReturningStatuses[to] {
+		if err := returnStock(ctx, tx, orderID); err != nil {
+			return err
+		}
+	}
+
+	if err := insertOrderEvent(ctx, tx, orderID, from, to, actor, note); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+func insertOrderEvent(ctx context.Context, tx *sql.Tx, orderID int64, from, to string, actor Actor, note string) error {
+	_, err := tx.ExecContext(ctx, `
+		INSERT INTO order_events (order_id, from_status, to_status,
+		                          actor_kind, actor_id, note)
+		VALUES ($1, nullif($2, ''), $3, $4, $5, nullif($6, ''))`,
+		orderID, from, to, actor.Kind, actor.ID, note)
+	return err
 }
 
 // ------------------------------------------------------------

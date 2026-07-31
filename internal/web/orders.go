@@ -1,6 +1,7 @@
 package web
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -47,6 +48,9 @@ func (s *Server) handleCreateOrder(w http.ResponseWriter, r *http.Request) {
 		Postcode       string `json:"postcode"`
 		Comment        string `json:"comment"`
 		OfferAccepted  bool   `json:"offer_accepted"`
+		// Ключ идемпотентности: браузер генерирует его один раз на корзину.
+		// Повторная отправка того же ключа вернёт уже созданный заказ.
+		IdempotencyKey string `json:"idempotency_key"`
 	}
 	if !readJSON(w, r, &in) {
 		return
@@ -129,7 +133,15 @@ func (s *Server) handleCreateOrder(w http.ResponseWriter, r *http.Request) {
 		customerID = &u.ID
 	}
 
-	orderID, err := s.store.CreateOrder(r.Context(), store.NewOrder{
+	// Ключ приходит от клиента, поэтому в базу его пускаем только в разумном
+	// виде: это UUID, всё длиннее — попытка что-то сломать.
+	key := strings.TrimSpace(in.IdempotencyKey)
+	if len(key) > 64 {
+		jsonError(w, http.StatusBadRequest, "Некорректный ключ запроса.")
+		return
+	}
+
+	order, err := s.store.CreateOrder(r.Context(), store.NewOrder{
 		CustomerID:      customerID,
 		RecipientName:   in.Name,
 		Email:           in.Email,
@@ -142,16 +154,30 @@ func (s *Server) handleCreateOrder(w http.ResponseWriter, r *http.Request) {
 		SubtotalKopecks: subtotal,
 		DeliveryKopecks: delivery,
 		Items:           items,
+		IdempotencyKey:  key,
 	})
 	if err != nil {
+		// Товар кончился, пока покупатель заполнял форму. Это не сбой
+		// сервера, а нормальная ситуация — отвечаем 409 и объясняем.
+		if errors.Is(err, store.ErrOutOfStock) {
+			jsonError(w, http.StatusConflict,
+				"Товара не хватает на складе — уменьшите количество или уберите позицию из корзины.")
+			return
+		}
 		serverError(w, err)
 		return
 	}
 
-	writeJSON(w, http.StatusCreated, map[string]any{
-		"id":               orderID,
-		"subtotal_kopecks": subtotal,
-		"delivery_kopecks": delivery,
-		"total_kopecks":    subtotal + delivery,
+	// Повтор того же ключа — заказ уже есть, отвечаем 200, а не 201:
+	// «ничего нового не создано».
+	status := http.StatusCreated
+	if order.Duplicate {
+		status = http.StatusOK
+	}
+	writeJSON(w, status, map[string]any{
+		"id":               order.ID,
+		"subtotal_kopecks": order.SubtotalKopecks,
+		"delivery_kopecks": order.DeliveryKopecks,
+		"total_kopecks":    order.TotalKopecks,
 	})
 }
