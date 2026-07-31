@@ -55,10 +55,13 @@ func New(st *store.Store, staticDir string) http.Handler {
 	// Каждая ручка обёрнута requireSection: без нужной роли — 404.
 	mux.HandleFunc("GET /api/staff/context", s.handleStaffContext)
 
+	// Смотреть заказы может и поддержка, менять статус — только склад.
 	mux.HandleFunc("GET /api/staff/orders",
 		s.requireSection(store.SectionOrders, s.handleStaffOrders))
+	mux.HandleFunc("GET /api/staff/orders/{id}",
+		s.requireSection(store.SectionOrders, s.handleStaffOrder))
 	mux.HandleFunc("POST /api/staff/orders/{id}/status",
-		s.requireSection(store.SectionOrders, s.handleStaffOrderStatus))
+		s.requireSection(store.PermOrderStatus, s.handleStaffOrderStatus))
 
 	mux.HandleFunc("GET /api/staff/stock",
 		s.requireSection(store.SectionStock, s.handleStaffStock))

@@ -71,9 +71,16 @@
             date(m.created_at) + "</small>" + esc(m.body).replace(/\n/g, "<br />") + "</div>"
           );
         }).join("");
+        /* «Решён» — это мнение поддержки, а не приговор: ответ клиента
+           возвращает обращение в работу (см. store.AddTicketMessage).
+           Говорим об этом прямо, иначе человек молча заведёт второе. */
+        var resolvedHint = t.status === "resolved"
+          ? '<p class="form-note">Мы считаем вопрос решённым. Если это не так — просто ответьте здесь, и обращение вернётся в работу.</p>'
+          : "";
         var reply = t.status === "closed"
           ? '<p class="form-note">Тикет закрыт. Если вопрос остался — создайте новое обращение.</p>'
-          : '<form class="form-grid" data-reply-form data-ticket-id="' + t.id + '">' +
+          : resolvedHint +
+            '<form class="form-grid" data-reply-form data-ticket-id="' + t.id + '">' +
             '<textarea name="body" placeholder="Ваш ответ" required style="min-height:70px;"></textarea>' +
             '<div class="cart-actions"><button class="btn btn--primary" type="submit">Отправить</button>' +
             '<button class="btn btn--ghost" type="button" data-close-thread>Свернуть</button></div>' +

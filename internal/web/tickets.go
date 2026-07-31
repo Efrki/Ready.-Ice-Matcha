@@ -100,7 +100,11 @@ func (s *Server) handleAddTicketMessage(w http.ResponseWriter, r *http.Request) 
 		jsonError(w, http.StatusBadRequest, "Введите текст сообщения.")
 		return
 	}
-	internal := in.Internal && store.Can(u.Role, store.SectionTickets)
+	// Один и тот же признак решает две вещи: можно ли оставить
+	// внутреннюю заметку и считается ли сообщение ответом клиента
+	// (тогда решённое обращение вернётся в работу).
+	staff := store.Can(u.Role, store.SectionTickets)
+	internal := in.Internal && staff
 
 	_, status, err := s.store.TicketMeta(r.Context(), ticketID)
 	if err != nil {
@@ -112,7 +116,7 @@ func (s *Server) handleAddTicketMessage(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	if err := s.store.AddTicketMessage(r.Context(), ticketID, u.ID, in.Body, internal); err != nil {
+	if err := s.store.AddTicketMessage(r.Context(), ticketID, u.ID, in.Body, internal, staff); err != nil {
 		serverError(w, err)
 		return
 	}

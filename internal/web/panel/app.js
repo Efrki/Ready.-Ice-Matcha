@@ -11,8 +11,16 @@
 
   var view = document.querySelector("[data-view]");
   var nav = document.querySelector("[data-nav]");
-  var ctx = null;    // {user, sections}
+  var ctx = null;    // {user, sections, grants}
   var current = null;
+
+  /* Что раздел показывал в прошлый раз. Нужно, чтобы после действия
+     (смены статуса, взятия тикета) перерисовка возвращала человека
+     туда же, где он был, а не сбрасывала поиск и фильтры. */
+  var state = {
+    orders: { status: "", query: "" },
+    tickets: { queue: "free" }
+  };
 
   /* ---------- мелкие помощники ---------- */
 
@@ -98,6 +106,11 @@
 
   function label(map, key) { return map[key] || key; }
 
+  /* Есть ли у вошедшего право. Это косметика: рисовать ли кнопку.
+     Настоящая проверка — requireSection на сервере, и она сработает,
+     даже если кнопку подделать из консоли браузера. */
+  function can(grant) { return !!ctx && ctx.grants.indexOf(grant) >= 0; }
+
   function note(text, kind) {
     return h("div", { cls: "note " + (kind || "err"), text: text });
   }
@@ -118,43 +131,72 @@
   /* ---------- раздел: заказы ---------- */
 
   function renderOrders(root, flash) {
-    var filter = h("select", { on: { change: function () { renderOrders(root, null, this.value); } } });
-    var chosen = arguments[2] || "";
+    var st = state.orders;
+
+    var filter = h("select", {
+      on: { change: function () { st.status = this.value; st.query = ""; renderOrders(root); } }
+    });
     [["", "В работе"]].concat(Object.keys(ORDER_STATUS).map(function (k) {
       return [k, ORDER_STATUS[k]];
     })).forEach(function (pair) {
       var o = h("option", { text: pair[1], attrs: { value: pair[0] } });
-      if (pair[0] === chosen) o.selected = true;
+      if (pair[0] === st.status) o.selected = true;
       filter.appendChild(o);
     });
 
+    var search = h("input", {
+      attrs: {
+        type: "search", value: st.query,
+        placeholder: "Номер, почта, телефон или имя",
+        style: "min-width:240px"
+      },
+      on: { keydown: function (e) { if (e.key === "Enter") find(); } }
+    });
+    function find() { st.query = search.value.trim(); renderOrders(root); }
+
+    var tools = h("div", { cls: "row", attrs: { style: "margin-bottom:14px" } },
+      h("span", { cls: "muted", text: "Показать:" }), filter,
+      search, h("button", { cls: "act", text: "Найти", on: { click: find } }),
+      st.query ? h("button", {
+        cls: "act ghost", text: "Сбросить",
+        on: { click: function () { st.query = ""; renderOrders(root); } }
+      }) : null);
+
+    var hint = can("orders:status")
+      ? "Статус меняется только по разрешённым переходам — кнопки показывают то, что доступно из текущего. Поиск ищет по всем заказам, включая завершённые, и фильтр по статусу при этом не действует."
+      : "Заказы доступны только для просмотра: статусами занимается склад. Поиск ищет по всем заказам, включая завершённые.";
+
     fill(root,
       h("h2", { text: "Заказы" }),
-      h("p", { cls: "hint", text: "Статус меняется только по разрешённым переходам — кнопки показывают то, что доступно из текущего." }),
+      h("p", { cls: "hint", text: hint }),
       flash ? note(flash, "ok") : null,
-      h("div", { cls: "row", attrs: { style: "margin-bottom:14px" } },
-        h("span", { cls: "muted", text: "Показать:" }), filter),
+      tools,
       empty("Загружаем…")
     );
 
-    api("GET", "/api/staff/orders?status=" + encodeURIComponent(chosen)).then(function (res) {
+    api("GET", "/api/staff/orders?status=" + encodeURIComponent(st.query ? "" : st.status) +
+      "&q=" + encodeURIComponent(st.query)).then(function (res) {
       if (!res.ok) { root.appendChild(note("Не удалось загрузить заказы.")); return; }
       var list = res.data;
       var box = h("div", {});
-      if (!list.length) box.appendChild(empty("Заказов нет."));
+      if (!list.length) box.appendChild(empty(st.query ? "Ничего не нашлось." : "Заказов нет."));
       list.forEach(function (o) { box.appendChild(orderCard(o)); });
       root.lastChild.replaceWith(box);
     });
   }
 
-  function orderCard(o) {
+  /* withActions = false — карточка только для чтения: так заказ
+     показывается внутри обращения. Кнопки переходов появляются
+     ещё и по праву, а не только по этому флагу. */
+  function orderCard(o, withActions) {
     var items = h("ul", { cls: "muted", attrs: { style: "margin:8px 0;padding-left:18px" } });
     o.items.forEach(function (it) {
       items.appendChild(h("li", { text: it.name + " × " + it.qty }));
     });
 
     var actions = h("div", { cls: "row", attrs: { style: "margin-top:10px" } });
-    (o.next_statuses || []).forEach(function (to) {
+    var steps = withActions === false || !can("orders:status") ? [] : (o.next_statuses || []);
+    steps.forEach(function (to) {
       actions.appendChild(h("button", {
         cls: "act ghost", text: label(ORDER_STATUS, to),
         on: {
@@ -268,29 +310,30 @@
 
   /* ---------- раздел: обращения ---------- */
 
-  function renderTickets(root, flash, queue) {
-    queue = queue || "free";
+  function renderTickets(root, flash) {
+    var st = state.tickets;
     var tabs = h("div", { cls: "row", attrs: { style: "margin-bottom:14px" } });
     [["free", "Свободные"], ["mine", "Мои"], ["all", "Все"]].forEach(function (pair) {
       tabs.appendChild(h("button", {
-        cls: "act " + (pair[0] === queue ? "" : "ghost"), text: pair[1],
-        on: { click: function () { renderTickets(root, null, pair[0]); } }
+        cls: "act " + (pair[0] === st.queue ? "" : "ghost"), text: pair[1],
+        on: { click: function () { st.queue = pair[0]; renderTickets(root); } }
       }));
     });
 
     fill(root,
       h("h2", { text: "Обращения" }),
       h("p", { cls: "hint", text: "«Взять себе» переводит обращение в работу. Внутренние заметки видны только сотрудникам — клиент их не получит." }),
+      h("p", { cls: "hint", text: "«Решён» — мы ответили, но клиент может дописать, и тогда обращение само вернётся в работу. «Закрыт» — переписка заморожена: клиенту придётся создать новое обращение." }),
       flash ? note(flash, "ok") : null,
       tabs,
       empty("Загружаем…")
     );
 
-    api("GET", "/api/staff/tickets?queue=" + queue).then(function (res) {
+    api("GET", "/api/staff/tickets?queue=" + st.queue).then(function (res) {
       if (!res.ok) { root.appendChild(note("Не удалось загрузить обращения.")); return; }
       var box = h("div", {});
       if (!res.data.length) box.appendChild(empty("Здесь пусто."));
-      res.data.forEach(function (t) { box.appendChild(ticketCard(t, queue)); });
+      res.data.forEach(function (t) { box.appendChild(ticketCard(t, st.queue)); });
       root.lastChild.replaceWith(box);
     });
   }
@@ -325,21 +368,55 @@
       }
     }));
 
-    var statusSel = h("select", {
-      on: {
-        change: function () {
-          var to = this.value;
-          api("POST", "/api/staff/tickets/" + t.id + "/status", { status: to })
-            .then(function (res) { after(res, "Статус обращения обновлён."); });
+    /* Раньше здесь был список всех четырёх статусов, и агент мог
+       поставить любой в любой момент. Теперь предлагаем только шаги,
+       которые имеют смысл из текущего состояния. Сервер по-прежнему
+       принимает любой статус — это аварийный выход, а не сценарий. */
+    var flow = [];
+    if (t.status === "open" || t.status === "in_progress") flow.push(["resolved", "Решён"]);
+    if (t.status === "resolved" || t.status === "closed") {
+      flow.push([t.assignee_id ? "in_progress" : "open", "Вернуть в работу"]);
+    }
+    if (t.status !== "closed") flow.push(["closed", "Закрыть"]);
+
+    flow.forEach(function (pair) {
+      actions.appendChild(h("button", {
+        cls: "act ghost", text: pair[1],
+        on: {
+          click: function () {
+            if (pair[0] === "closed" &&
+              !confirm("Закрыть обращение? Клиент не сможет дописать в эту переписку — только создать новое.")) return;
+            this.disabled = true;
+            api("POST", "/api/staff/tickets/" + t.id + "/status", { status: pair[0] })
+              .then(function (res) { after(res, "Обращение №" + t.id + " → " + label(TICKET_STATUS, pair[0])); });
+          }
         }
-      }
+      }));
     });
-    Object.keys(TICKET_STATUS).forEach(function (k) {
-      var o = h("option", { text: TICKET_STATUS[k], attrs: { value: k } });
-      if (k === t.status) o.selected = true;
-      statusSel.appendChild(o);
-    });
-    actions.appendChild(statusSel);
+
+    /* Заказ, из-за которого написали. Без него на «где мой заказ»
+       ответить нечем: раньше на карточке был только номер. */
+    var orderBox = null;
+    if (t.order_id && can("orders")) {
+      orderBox = h("div", { attrs: { hidden: "hidden" } });
+      actions.appendChild(h("button", {
+        cls: "act ghost", text: "Заказ №" + t.order_id,
+        on: {
+          click: function () {
+            orderBox.hidden = !orderBox.hidden;
+            this.textContent = orderBox.hidden ? "Заказ №" + t.order_id : "Скрыть заказ";
+            if (!orderBox.hidden && !orderBox.dataset.loaded) {
+              orderBox.dataset.loaded = "1";
+              fill(orderBox, empty("Загружаем заказ…"));
+              api("GET", "/api/staff/orders/" + t.order_id).then(function (res) {
+                if (!res.ok) { fill(orderBox, note("Не удалось загрузить заказ.")); return; }
+                fill(orderBox, orderCard(res.data, false));
+              });
+            }
+          }
+        }
+      }));
+    }
 
     return h("div", { cls: "card" },
       h("div", { cls: "row between" },
@@ -347,7 +424,7 @@
         h("span", { cls: "pill" + (t.status === "open" ? " warn" : ""), text: label(TICKET_STATUS, t.status) })),
       h("div", { cls: "muted", text: t.customer_name + " · " + t.customer_email + " · " + when(t.updated_at) }),
       h("div", { cls: "muted", text: (t.assignee_name ? "Ведёт: " + t.assignee_name : "Никто не взял") + " · сообщений: " + t.messages + (t.order_id ? " · заказ №" + t.order_id : "") }),
-      actions, body);
+      actions, orderBox, body);
   }
 
   function loadThread(t, box) {

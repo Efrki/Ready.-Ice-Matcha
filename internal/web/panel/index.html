@@ -64,6 +64,9 @@
   .row.between { justify-content: space-between; }
   .muted { color: var(--muted); font-size: 13px; }
   .stack > * + * { margin-top: 10px; }
+  /* Атрибут hidden должен побеждать любой наш display — иначе
+     «скрытый» блок остаётся на виду (уже ловили это на сайте). */
+  [hidden] { display: none !important; }
 
   .pill {
     display: inline-block; padding: 3px 10px; border-radius: 999px;
