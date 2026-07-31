@@ -12,16 +12,22 @@ func TestCan(t *testing.T) {
 		want    bool
 	}{
 		{RoleSupport, SectionTickets, true},
-		{RoleSupport, SectionOrders, false},
 		{RoleSupport, SectionStock, false},
 		{RoleSupport, SectionStaff, false},
+		// Заказы поддержка видит, но только смотрит: статус —
+		// дело склада. Разъедется это правило — клиенту отгрузят
+		// то, что не собрано.
+		{RoleSupport, SectionOrders, true},
+		{RoleSupport, PermOrderStatus, false},
 
 		{RoleWarehouse, SectionOrders, true},
+		{RoleWarehouse, PermOrderStatus, true},
 		{RoleWarehouse, SectionStock, true},
 		{RoleWarehouse, SectionTickets, false},
 		{RoleWarehouse, SectionStaff, false},
 
 		{RoleAdmin, SectionOrders, true},
+		{RoleAdmin, PermOrderStatus, true},
 		{RoleAdmin, SectionStock, true},
 		{RoleAdmin, SectionTickets, true},
 		{RoleAdmin, SectionStaff, true},
@@ -29,6 +35,7 @@ func TestCan(t *testing.T) {
 		// Покупателю в панели не доступно ничего — ни одного раздела.
 		{RoleCustomer, SectionTickets, false},
 		{RoleCustomer, SectionOrders, false},
+		{RoleCustomer, PermOrderStatus, false},
 		{RoleCustomer, SectionStock, false},
 		{RoleCustomer, SectionStaff, false},
 
@@ -58,15 +65,36 @@ func TestIsStaff(t *testing.T) {
 	}
 }
 
-// Sections отдаёт копию: если вызывающий её испортит, таблица прав
+// Grants отдаёт копию: если вызывающий её испортит, таблица прав
 // должна остаться прежней.
-func TestSectionsIsCopy(t *testing.T) {
-	got := Sections(RoleSupport)
+func TestGrantsIsCopy(t *testing.T) {
+	got := Grants(RoleSupport)
 	if len(got) == 0 {
-		t.Fatal("у поддержки нет разделов")
+		t.Fatal("у поддержки нет прав")
 	}
 	got[0] = SectionStaff
 	if Can(RoleSupport, SectionStaff) {
-		t.Error("правку копии видно в таблице прав — Sections отдаёт оригинал")
+		t.Error("правку копии видно в таблице прав — Grants отдаёт оригинал")
+	}
+}
+
+// В меню попадают только разделы. Утечёт туда точечное право —
+// панель нарисует вкладку «orders:status», которую нечем открыть.
+func TestSectionsAreMenuOnly(t *testing.T) {
+	for _, role := range StaffRoles {
+		for _, s := range Sections(role) {
+			if !Can(role, s) {
+				t.Errorf("роль %q: раздел %q в меню, но прав на него нет", role, s)
+			}
+			found := false
+			for _, m := range menuSections {
+				if m == s {
+					found = true
+				}
+			}
+			if !found {
+				t.Errorf("роль %q: %q попал в меню, а это не раздел", role, s)
+			}
+		}
 	}
 }

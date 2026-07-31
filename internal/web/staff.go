@@ -16,14 +16,18 @@ import (
 // Оборачиваем каждый обработчик: до кода хендлера доходят только те,
 // кому раздел разрешён таблицей ролей в store. Забыть проверку внутри
 // хендлера невозможно — её там просто нет.
-func (s *Server) requireSection(section string, next func(http.ResponseWriter, *http.Request, store.User)) http.HandlerFunc {
+//
+// grant — раздел («orders») либо точечное право («orders:status»):
+// для проверки это одно и то же, разница только в том, рисует ли
+// панель по нему вкладку.
+func (s *Server) requireSection(grant string, next func(http.ResponseWriter, *http.Request, store.User)) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		u, err := s.currentUser(r)
 		if err != nil {
 			jsonError(w, http.StatusUnauthorized, "Вы не вошли в аккаунт.")
 			return
 		}
-		if !store.Can(u.Role, section) {
+		if !store.Can(u.Role, grant) {
 			// 404, а не 403: посторонний не должен узнать, что такой
 			// раздел вообще существует.
 			jsonError(w, http.StatusNotFound, "Страница не найдена.")
@@ -42,7 +46,8 @@ func (s *Server) handleStaffContext(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"user":     u,
-		"sections": store.Sections(u.Role),
+		"sections": store.Sections(u.Role), // вкладки меню
+		"grants":   store.Grants(u.Role),   // по ним панель решает, какие кнопки рисовать
 	})
 }
 
@@ -51,12 +56,32 @@ func (s *Server) handleStaffContext(w http.ResponseWriter, r *http.Request) {
 // ------------------------------------------------------------
 
 func (s *Server) handleStaffOrders(w http.ResponseWriter, r *http.Request, _ store.User) {
-	orders, err := s.store.StaffOrders(r.Context(), r.URL.Query().Get("status"))
+	q := strings.TrimSpace(r.URL.Query().Get("q"))
+	orders, err := s.store.StaffOrders(r.Context(), r.URL.Query().Get("status"), q)
 	if err != nil {
 		serverError(w, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, orders)
+}
+
+// handleStaffOrder — один заказ по номеру. Отдельно от ленты, потому что
+// открывается из карточки обращения, где номер уже известен.
+func (s *Server) handleStaffOrder(w http.ResponseWriter, r *http.Request, _ store.User) {
+	id, ok := pathID(w, r)
+	if !ok {
+		return
+	}
+	order, err := s.store.StaffOrderByID(r.Context(), id)
+	if errors.Is(err, store.ErrNotFound) {
+		jsonError(w, http.StatusNotFound, "Заказ не найден.")
+		return
+	}
+	if err != nil {
+		serverError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, order)
 }
 
 func (s *Server) handleStaffOrderStatus(w http.ResponseWriter, r *http.Request, u store.User) {

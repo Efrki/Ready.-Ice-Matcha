@@ -244,17 +244,49 @@ type StaffOrder struct {
 
 // StaffOrders — лента заказов. Пустой status означает «в работе»:
 // доставленные, отменённые и возвращённые складу каждый день не нужны.
-func (s *Store) StaffOrders(ctx context.Context, status string) ([]StaffOrder, error) {
+//
+// query — поиск по номеру, почте, телефону или имени получателя. Пока
+// он задан, фильтр по статусу не применяется: человек, который называет
+// номер заказа, ищет именно его, а не «его среди новых».
+func (s *Store) StaffOrders(ctx context.Context, status, query string) ([]StaffOrder, error) {
+	return s.staffOrders(ctx, status, query, nil)
+}
+
+// StaffOrderByID — один заказ целиком. Нужен карточке обращения:
+// тикет ссылается на заказ, и поддержка должна видеть, что там внутри.
+func (s *Store) StaffOrderByID(ctx context.Context, id int64) (StaffOrder, error) {
+	orders, err := s.staffOrders(ctx, "", "", &id)
+	if err != nil {
+		return StaffOrder{}, err
+	}
+	if len(orders) == 0 {
+		return StaffOrder{}, ErrNotFound
+	}
+	return orders[0], nil
+}
+
+func (s *Store) staffOrders(ctx context.Context, status, query string, id *int64) ([]StaffOrder, error) {
+	// Один CASE вместо трёх похожих запросов: сверху вниз — точный
+	// номер, поиск, фильтр по статусу, лента по умолчанию.
+	// Телефон и почту ищем подстрокой: клиент диктует «...4455»,
+	// а в базе лежит полный номер в неизвестно каком формате.
 	const q = `
 		SELECT id, created_at, status, recipient_name, email, phone,
 		       delivery_method, delivery_city, delivery_address,
 		       coalesce(delivery_postcode, ''), coalesce(comment, ''), total_kopecks
 		FROM orders
-		WHERE CASE WHEN $1 = '' THEN status NOT IN ('delivered', 'cancelled', 'refunded')
-		           ELSE status = $1 END
+		WHERE CASE
+		        WHEN $3::bigint IS NOT NULL THEN id = $3
+		        WHEN $2 <> '' THEN id::text = $2
+		                          OR email ILIKE '%' || $2 || '%'
+		                          OR phone ILIKE '%' || $2 || '%'
+		                          OR recipient_name ILIKE '%' || $2 || '%'
+		        WHEN $1 <> '' THEN status = $1
+		        ELSE status NOT IN ('delivered', 'cancelled', 'refunded')
+		      END
 		ORDER BY id DESC
 		LIMIT 200`
-	rows, err := s.db.QueryContext(ctx, q, status)
+	rows, err := s.db.QueryContext(ctx, q, status, query, id)
 	if err != nil {
 		return nil, err
 	}

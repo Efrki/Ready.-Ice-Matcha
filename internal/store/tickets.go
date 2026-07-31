@@ -127,7 +127,13 @@ func (s *Store) TicketWithMessages(ctx context.Context, ticketID int64, includeI
 // AddTicketMessage добавляет ответ и поднимает updated_at тикета,
 // чтобы он всплыл наверх в списках у клиента и поддержки.
 // internal = true — внутренняя заметка, клиент её не увидит.
-func (s *Store) AddTicketMessage(ctx context.Context, ticketID, authorID int64, body string, internal bool) error {
+//
+// fromStaff говорит, кто пишет. Ответ клиента в решённое обращение
+// возвращает его в работу: «решён» — это мнение сотрудника, и клиент
+// имеет право с ним не согласиться. Без этого сообщение попадало
+// в никуда — очередь «свободные» берёт только open и in_progress,
+// и ничей решённый тикет не видел никто.
+func (s *Store) AddTicketMessage(ctx context.Context, ticketID, authorID int64, body string, internal, fromStaff bool) error {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return err
@@ -140,8 +146,17 @@ func (s *Store) AddTicketMessage(ctx context.Context, ticketID, authorID int64, 
 	if err != nil {
 		return err
 	}
-	_, err = tx.ExecContext(ctx,
-		`UPDATE tickets SET updated_at = now() WHERE id = $1`, ticketID)
+	// Возвращаем тому, кто вёл обращение; если не вёл никто — в общую
+	// очередь. Закрытых это не касается: туда писать вообще нельзя.
+	_, err = tx.ExecContext(ctx, `
+		UPDATE tickets
+		SET updated_at = now(),
+		    status = CASE
+		               WHEN $2 OR status <> 'resolved' THEN status
+		               WHEN assignee_id IS NULL THEN 'open'
+		               ELSE 'in_progress'
+		             END
+		WHERE id = $1`, ticketID, fromStaff)
 	if err != nil {
 		return err
 	}
@@ -153,6 +168,14 @@ func (s *Store) AddTicketMessage(ctx context.Context, ticketID, authorID int64, 
 // ------------------------------------------------------------
 
 // Статусы тикета — повторяют CHECK из миграции 00001.
+//
+// Разница между двумя последними — не оттенок смысла, а разные права
+// у клиента:
+//
+//	resolved — мы считаем, что ответили. Клиент может дописать в ту же
+//	           переписку, и обращение само вернётся в работу.
+//	closed   — переписка заморожена: новых сообщений не принимаем
+//	           (см. handleAddTicketMessage), нужно новое обращение.
 const (
 	TicketOpen       = "open"
 	TicketInProgress = "in_progress"
@@ -246,8 +269,15 @@ func (s *Store) AssignTicket(ctx context.Context, ticketID int64, assignee *int6
 }
 
 // SetTicketStatus меняет статус обращения. Строгой машины переходов,
-// как у заказа, здесь нет намеренно: переписка с человеком не бывает
-// линейной — закрытый тикет иногда приходится открывать заново.
+// как у заказа, здесь нет намеренно: статус заказа — факт о физическом
+// мире (коробка либо уехала, либо нет), а статус обращения — мнение
+// сотрудника о том, решён вопрос или нет. Мнение имеет право меняться,
+// поэтому переоткрыть можно что угодно.
+//
+// Но переоткрытие должно быть реакцией на событие, а не свободой воли:
+// обычный путь — клиент дописал в решённое обращение, и оно вернулось
+// само (см. AddTicketMessage). Ручной переход остаётся аварийным
+// выходом, и панель предлагает только осмысленные — см. app.js.
 func (s *Store) SetTicketStatus(ctx context.Context, ticketID int64, status string) error {
 	res, err := s.db.ExecContext(ctx, `
 		UPDATE tickets
