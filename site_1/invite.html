@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Страница приглашения не для поиска: она и так одноразовая -->
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Приглашение в команду — Ready. Matcha Ice</title>
+  <script>try{document.documentElement.setAttribute("data-line",localStorage.getItem("readyice1_line")==="coffee"?"coffee":"matcha")}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html">Ready<span>.</span></a>
+    </div>
+  </header>
+
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="eyebrow">Служебная страница</p>
+      <h1>Приглашение в команду</h1>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap" style="max-width:520px;">
+      <div class="contact-card">
+        <div data-invite-info>Проверяем ссылку…</div>
+        <form class="form-grid" data-invite-form hidden>
+          <input type="text" name="name" placeholder="Как вас зовут" autocomplete="name" required />
+          <input type="password" name="password" placeholder="Придумайте пароль (от 8 символов)"
+                 autocomplete="new-password" minlength="8" required />
+          <button class="btn btn--primary" type="submit">Принять приглашение</button>
+          <div class="form-note" role="status"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <script src="js/invite.js"></script>
+</body>
+</html>

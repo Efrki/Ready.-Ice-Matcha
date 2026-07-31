@@ -220,6 +220,98 @@ func insertOrderEvent(ctx context.Context, tx *sql.Tx, orderID int64, from, to s
 }
 
 // ------------------------------------------------------------
+// Заказы глазами сотрудника
+// ------------------------------------------------------------
+
+// StaffOrder — то, что нужно складу, чтобы собрать и отправить заказ:
+// состав, контакты, адрес. Клиенту такой объём не отдаётся.
+type StaffOrder struct {
+	ID             int64              `json:"id"`
+	CreatedAt      time.Time          `json:"created_at"`
+	Status         string             `json:"status"`
+	RecipientName  string             `json:"recipient_name"`
+	Email          string             `json:"email"`
+	Phone          string             `json:"phone"`
+	DeliveryMethod string             `json:"delivery_method"`
+	City           string             `json:"city"`
+	Address        string             `json:"address"`
+	Postcode       string             `json:"postcode"`
+	Comment        string             `json:"comment"`
+	TotalKopecks   int                `json:"total_kopecks"`
+	NextStatuses   []string           `json:"next_statuses"` // куда отсюда можно перевести
+	Items          []OrderItemSummary `json:"items"`
+}
+
+// StaffOrders — лента заказов. Пустой status означает «в работе»:
+// доставленные, отменённые и возвращённые складу каждый день не нужны.
+func (s *Store) StaffOrders(ctx context.Context, status string) ([]StaffOrder, error) {
+	const q = `
+		SELECT id, created_at, status, recipient_name, email, phone,
+		       delivery_method, delivery_city, delivery_address,
+		       coalesce(delivery_postcode, ''), coalesce(comment, ''), total_kopecks
+		FROM orders
+		WHERE CASE WHEN $1 = '' THEN status NOT IN ('delivered', 'cancelled', 'refunded')
+		           ELSE status = $1 END
+		ORDER BY id DESC
+		LIMIT 200`
+	rows, err := s.db.QueryContext(ctx, q, status)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	orders := []StaffOrder{}
+	index := map[int64]int{}
+	for rows.Next() {
+		var o StaffOrder
+		err := rows.Scan(&o.ID, &o.CreatedAt, &o.Status, &o.RecipientName, &o.Email,
+			&o.Phone, &o.DeliveryMethod, &o.City, &o.Address, &o.Postcode,
+			&o.Comment, &o.TotalKopecks)
+		if err != nil {
+			return nil, err
+		}
+		o.Items = []OrderItemSummary{}
+		// Кнопки в панели рисуются по этому списку — фронтенд не хранит
+		// свою копию правил переходов и не может с ней разойтись.
+		o.NextStatuses = allowedTransitions[o.Status]
+		index[o.ID] = len(orders)
+		orders = append(orders, o)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	if len(orders) == 0 {
+		return orders, nil
+	}
+
+	// Позиции всех показанных заказов одним запросом (снова не N+1).
+	ids := make([]int64, 0, len(orders))
+	for _, o := range orders {
+		ids = append(ids, o.ID)
+	}
+	itemRows, err := s.db.QueryContext(ctx, `
+		SELECT order_id, product_name, qty
+		FROM order_items WHERE order_id = ANY($1)
+		ORDER BY id`, ids)
+	if err != nil {
+		return nil, err
+	}
+	defer itemRows.Close()
+
+	for itemRows.Next() {
+		var (
+			orderID int64
+			it      OrderItemSummary
+		)
+		if err := itemRows.Scan(&orderID, &it.Name, &it.Qty); err != nil {
+			return nil, err
+		}
+		orders[index[orderID]].Items = append(orders[index[orderID]].Items, it)
+	}
+	return orders, itemRows.Err()
+}
+
+// ------------------------------------------------------------
 // История заказов для личного кабинета
 // ------------------------------------------------------------
 
