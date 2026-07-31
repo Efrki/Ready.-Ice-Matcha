@@ -1,8 +1,10 @@
 package web
 
 import (
+	"log"
 	"net"
 	"net/http"
+	"time"
 )
 
 // Content-Security-Policy для сайта. Собран под то, что реально грузят
@@ -39,6 +41,49 @@ func securityHeaders(next http.Handler) http.Handler {
 		// HSTS имеет смысл только на HTTPS; включим вместе с TLS:
 		// h.Set("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
 		next.ServeHTTP(w, r)
+	})
+}
+
+// statusRecorder подменяет http.ResponseWriter, чтобы запомнить код ответа
+// и размер тела: сам ResponseWriter обратно их не отдаёт.
+//
+// Встроенный http.ResponseWriter даёт нам все его методы бесплатно —
+// переопределяем только два нужных.
+type statusRecorder struct {
+	http.ResponseWriter
+	status int
+	bytes  int
+}
+
+func (rec *statusRecorder) WriteHeader(code int) {
+	rec.status = code
+	rec.ResponseWriter.WriteHeader(code)
+}
+
+func (rec *statusRecorder) Write(b []byte) (int, error) {
+	n, err := rec.ResponseWriter.Write(b)
+	rec.bytes += n
+	return n, err
+}
+
+// requestLog пишет строку на каждый запрос: кто, что просил, чем кончилось
+// и сколько это заняло. Без такого лога на вопрос «почему сайт тормозит»
+// ответить нечем.
+//
+// Вешаем самым внешним слоем, чтобы в лог попадали в том числе ответы,
+// которые сформировали middleware внутри.
+func requestLog(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		start := time.Now()
+		// Если обработчик не позвал WriteHeader явно, Go отдаст 200 —
+		// с тем же значением и начинаем.
+		rec := &statusRecorder{ResponseWriter: w, status: http.StatusOK}
+
+		next.ServeHTTP(rec, r)
+
+		log.Printf("%s %s %s → %d, %d Б, %s",
+			clientIP(r), r.Method, r.URL.Path,
+			rec.status, rec.bytes, time.Since(start).Round(time.Millisecond))
 	})
 }
 
