@@ -114,6 +114,11 @@ h1, h2, h3 {
 .section-head h2 { font-size: clamp(30px, 5vw, 52px); }
 .section-head p { font-size: 18px; color: rgba(20, 51, 31, 0.75); margin: 0; }
 
+/* Атрибут hidden должен побеждать любой display из наших классов.
+   Без !important правило вроде «.btn { display: inline-flex }» перебивает
+   встроенный [hidden] браузера, и «скрытый» элемент остаётся на виду. */
+[hidden] { display: none !important; }
+
 /* ---------- Buttons ---------- */
 .btn {
   display: inline-flex;

@@ -9,7 +9,9 @@
 
   var STATUS_RU = {
     new: "Новый",
+    awaiting_payment: "Ждёт оплаты",
     paid: "Оплачен",
+    packing: "Собираем",
     shipped: "В пути",
     delivered: "Доставлен",
     cancelled: "Отменён",
@@ -36,6 +38,10 @@
     .then(function (u) {
       profileEl.innerHTML =
         esc(u.name) + "<br />" + esc(u.email) + (u.phone ? "<br />" + esc(u.phone) : "");
+      /* Ссылка на панель — только сотрудникам. Это косметика: доступ решает
+         сервер, здесь мы лишь не показываем клиенту лишнюю кнопку. */
+      var panelLink = document.querySelector("[data-panel-link]");
+      if (panelLink && u.role && u.role !== "customer") panelLink.hidden = false;
       return fetch("/api/me/orders");
     })
     .then(function (r) {
