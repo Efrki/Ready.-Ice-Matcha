@@ -35,6 +35,20 @@
     return el;
   }
 
+  /* fill — то же, что replaceChildren, но выбрасывает null и false.
+     Родной replaceChildren пропущенный null не игнорирует, а превращает
+     в текстовый узел «null» — именно так на странице появлялась эта
+     надпись. Поэтому меняем детей только через fill. */
+  function fill(el) {
+    var kids = [];
+    for (var i = 1; i < arguments.length; i++) {
+      var c = arguments[i];
+      if (c == null || c === false) continue;
+      kids.push(c);
+    }
+    el.replaceChildren.apply(el, kids);
+  }
+
   function api(method, url, body) {
     var init = { method: method, headers: {} };
     if (body !== undefined) {
@@ -114,7 +128,7 @@
       filter.appendChild(o);
     });
 
-    root.replaceChildren(
+    fill(root,
       h("h2", { text: "Заказы" }),
       h("p", { cls: "hint", text: "Статус меняется только по разрешённым переходам — кнопки показывают то, что доступно из текущего." }),
       flash ? note(flash, "ok") : null,
@@ -172,7 +186,7 @@
   /* ---------- раздел: склад ---------- */
 
   function renderStock(root, flash) {
-    root.replaceChildren(
+    fill(root,
       h("h2", { text: "Склад" }),
       h("p", { cls: "hint", text: "Остаток меняется только через движение: приёмку, списание или инвентаризацию. Каждое движение остаётся в журнале." }),
       flash ? note(flash, "ok") : null,
@@ -264,7 +278,7 @@
       }));
     });
 
-    root.replaceChildren(
+    fill(root,
       h("h2", { text: "Обращения" }),
       h("p", { cls: "hint", text: "«Взять себе» переводит обращение в работу. Внутренние заметки видны только сотрудникам — клиент их не получит." }),
       flash ? note(flash, "ok") : null,
@@ -338,9 +352,9 @@
 
   function loadThread(t, box) {
     box.dataset.loaded = "1";
-    box.replaceChildren(empty("Загружаем переписку…"));
+    fill(box, empty("Загружаем переписку…"));
     api("GET", "/api/tickets/" + t.id).then(function (res) {
-      if (!res.ok) { box.replaceChildren(note("Не удалось загрузить переписку.")); return; }
+      if (!res.ok) { fill(box, note("Не удалось загрузить переписку.")); return; }
       var thread = h("div", { cls: "stack", attrs: { style: "margin-top:12px" } });
       res.data.messages.forEach(function (m) {
         thread.appendChild(h("div", { cls: "msg" + (m.is_internal ? " internal" : m.from_support ? " staff" : "") },
@@ -379,14 +393,14 @@
           send,
           h("label", { cls: "row", attrs: { style: "gap:6px;font-size:13px" } },
             internal, "внутренняя заметка (клиент не увидит)"))));
-      box.replaceChildren(thread);
+      fill(box, thread);
     });
   }
 
   /* ---------- раздел: сотрудники ---------- */
 
   function renderStaff(root, flash) {
-    root.replaceChildren(
+    fill(root,
       h("h2", { text: "Сотрудники" }),
       h("p", { cls: "hint", text: "Нанимают приглашением: система выдаёт одноразовую ссылку на трое суток. Публичной регистрации сотрудников нет." }),
       flash ? note(flash, "ok") : null,
@@ -425,11 +439,11 @@
                 .then(function (res) {
                   btn.disabled = false;
                   if (!res.ok) {
-                    out.replaceChildren(note((res.data && res.data.error) || "Не получилось."));
+                    fill(out, note((res.data && res.data.error) || "Не получилось."));
                     return;
                   }
                   email.value = "";
-                  out.replaceChildren(
+                  fill(out,
                     note("Ссылка создана. Передайте её сотруднику — она одноразовая и живёт трое суток.", "ok"),
                     h("code", { text: res.data.invite_url }));
                 });
@@ -530,19 +544,19 @@
   function start() {
     api("GET", "/api/staff/context").then(function (res) {
       if (res.status === 401) {
-        view.replaceChildren(empty("Вы не вошли в аккаунт."),
+        fill(view, empty("Вы не вошли в аккаунт."),
           h("p", { cls: "empty" }, h("a", { cls: "btn", text: "Войти", attrs: { href: "/account.html" } })));
         return;
       }
-      if (!res.ok) { view.replaceChildren(note("Не удалось загрузить панель.")); return; }
+      if (!res.ok) { fill(view, note("Не удалось загрузить панель.")); return; }
       ctx = res.data;
 
-      document.querySelector("[data-who]").replaceChildren(
+      fill(document.querySelector("[data-who]"),
         document.createTextNode(ctx.user.name),
         h("span", { cls: "role", text: label(ROLE, ctx.user.role) }));
 
       if (!ctx.sections.length) {
-        view.replaceChildren(empty("У вашей учётной записи нет доступа к панели."));
+        fill(view, empty("У вашей учётной записи нет доступа к панели."));
         return;
       }
       ctx.sections.forEach(function (s) {
