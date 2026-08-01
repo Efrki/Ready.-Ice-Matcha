@@ -17,6 +17,18 @@ const (
 	sessionTTL    = 30 * 24 * time.Hour
 )
 
+// dummyHash — хэш, с которым мы сравниваем пароль, когда такого e-mail
+// в базе нет.
+//
+// Зачем впустую жечь процессор: bcrypt намеренно медленный, около
+// 60 мс. Без этой проверки ответ «нет такого адреса» приходил бы
+// заметно быстрее, чем «пароль не подошёл», и по времени ответа можно
+// было бы перебрать, какие адреса у нас зарегистрированы, — ровно то,
+// от чего мы защищались, отдавая обоим случаям одинаковый текст.
+//
+// Считается один раз при старте: строка неважна, важна стоимость.
+var dummyHash, _ = bcrypt.GenerateFromPassword([]byte("сравнение впустую"), bcrypt.DefaultCost)
+
 func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
 	if !s.authLimiter.allow("register:" + clientIP(r)) {
 		jsonError(w, http.StatusTooManyRequests, "Слишком много попыток. Подождите несколько минут.")
@@ -86,16 +98,23 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Одинаковый ответ для «нет такого e-mail» и «пароль не подошёл»:
+	// не подсказываем, какие адреса у нас зарегистрированы. Одинаковый
+	// не только текст, но и время — см. dummyHash.
+	const badLogin = "Неверный e-mail или пароль."
+
 	u, hash, err := s.store.UserByEmail(r.Context(), strings.TrimSpace(in.Email))
-	if errors.Is(err, store.ErrNotFound) ||
-		(err == nil && bcrypt.CompareHashAndPassword([]byte(hash), []byte(in.Password)) != nil) {
-		// Одинаковый ответ для «нет такого e-mail» и «пароль не подошёл»:
-		// не подсказываем, какие адреса у нас зарегистрированы.
-		jsonError(w, http.StatusUnauthorized, "Неверный e-mail или пароль.")
+	if errors.Is(err, store.ErrNotFound) {
+		bcrypt.CompareHashAndPassword(dummyHash, []byte(in.Password)) //nolint:errcheck // ради времени, а не результата
+		jsonError(w, http.StatusUnauthorized, badLogin)
 		return
 	}
 	if err != nil {
 		serverError(w, err)
+		return
+	}
+	if bcrypt.CompareHashAndPassword([]byte(hash), []byte(in.Password)) != nil {
+		jsonError(w, http.StatusUnauthorized, badLogin)
 		return
 	}
 

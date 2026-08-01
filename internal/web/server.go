@@ -24,13 +24,19 @@ type Server struct {
 	// Защита от перебора пароля и массовой регистрации: не больше
 	// 10 попыток входа/регистрации с одного IP за 10 минут.
 	authLimiter *rateLimiter
+	// Оформление заказа доступно гостю, то есть кому угодно. Каждый
+	// заказ списывает товар со склада — значит скриптом можно обнулить
+	// остатки, не заплатив ни рубля. Двадцать заказов в час с адреса
+	// живому покупателю хватит с запасом.
+	orderLimiter *rateLimiter
 }
 
 // New собирает все маршруты приложения: API + статика сайта.
 func New(st *store.Store, staticDir string) http.Handler {
 	s := &Server{
-		store:       st,
-		authLimiter: newRateLimiter(10, 10*time.Minute),
+		store:        st,
+		authLimiter:  newRateLimiter(10, 10*time.Minute),
+		orderLimiter: newRateLimiter(20, time.Hour),
 	}
 	mux := http.NewServeMux()
 
