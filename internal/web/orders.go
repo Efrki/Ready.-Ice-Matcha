@@ -34,6 +34,14 @@ func (s *Server) handleMyOrders(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleCreateOrder(w http.ResponseWriter, r *http.Request) {
+	// Заказ оформляет кто угодно, в том числе без аккаунта, и каждый
+	// заказ снимает товар со склада. Лимит стоит до разбора тела:
+	// отказывать надо раньше, чем мы начали делать работу.
+	if !s.orderLimiter.allow("order:" + clientIP(r)) {
+		jsonError(w, http.StatusTooManyRequests,
+			"Слишком много заказов подряд. Подождите или позвоните нам.")
+		return
+	}
 	var in struct {
 		Items []struct {
 			Slug string `json:"slug"`

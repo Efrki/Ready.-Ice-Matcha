@@ -44,6 +44,13 @@ func (s *Server) handleStaffContext(w http.ResponseWriter, r *http.Request) {
 		jsonError(w, http.StatusUnauthorized, "Вы не вошли в аккаунт.")
 		return
 	}
+	// Покупателю здесь ответить нечем — у него нет ни одного права.
+	// Отдаём 404, как и все ручки панели: посторонний не должен по ответу
+	// понять, что за этим адресом что-то есть.
+	if !store.IsStaff(u.Role) {
+		jsonError(w, http.StatusNotFound, "Страница не найдена.")
+		return
+	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"user":     u,
 		"sections": store.Sections(u.Role), // вкладки меню
@@ -312,9 +319,10 @@ func (s *Server) handleCreateInvite(w http.ResponseWriter, r *http.Request, u st
 		return
 	}
 
-	// Почты пока нет (это пункт 3 плана), поэтому ссылку показываем
-	// админу — передаст лично. Когда появится outbox, письмо будет
-	// уходить отсюда же.
+	// Письмо со ссылкой уже поставлено в очередь внутри CreateStaffInvite.
+	// Ссылку всё равно показываем админу: пока почтовые доступы не прописаны,
+	// письмо уходит в лог сервера, и передать её можно руками. Даже с
+	// настроенной почтой это полезно — письма теряются и попадают в спам.
 	writeJSON(w, http.StatusCreated, map[string]string{
 		"invite_url": inviteURL(r, token),
 	})

@@ -157,6 +157,15 @@
   function getCart() {
     try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch (e) { return []; }
   }
+  /* Корзина лежит в localStorage, то есть её содержимое — не наши данные,
+     а то, что лежит в браузере посетителя. Подставлять это в HTML без
+     экранирования нельзя, даже если положили туда мы сами: так же
+     экранирует каталог и личный кабинет. */
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
   function saveCart(cart) {
     localStorage.setItem(CART_KEY, JSON.stringify(cart));
     renderBadge();
@@ -212,18 +221,23 @@
     }
     var total = 0;
     var rows = cart.map(function (i) {
+      /* Числа из localStorage тоже приводим: испорченная запись должна
+         дать 0, а не «NaN ₽» во всей корзине. Итог всё равно считает
+         сервер по своему каталогу. */
+      i.price = +i.price || 0;
+      i.qty = +i.qty || 0;
       total += i.price * i.qty;
       return (
         '<div class="cart-row">' +
-        (i.img ? '<img class="cart-thumb" src="' + i.img + '" alt="' + i.name + '" />' : "") +
-        '<div class="cart-name"><b>' + i.name + "</b><br /><small>" + fmt(i.price) + " / уп.</small></div>" +
+        (i.img ? '<img class="cart-thumb" src="' + esc(i.img) + '" alt="' + esc(i.name) + '" />' : "") +
+        '<div class="cart-name"><b>' + esc(i.name) + "</b><br /><small>" + fmt(i.price) + " / уп.</small></div>" +
         '<div class="cart-qty">' +
-        '<button type="button" data-dec="' + i.id + '" aria-label="Меньше">−</button>' +
-        "<span>" + i.qty + "</span>" +
-        '<button type="button" data-inc="' + i.id + '" aria-label="Больше">+</button>' +
+        '<button type="button" data-dec="' + esc(i.id) + '" aria-label="Меньше">−</button>' +
+        "<span>" + (+i.qty || 0) + "</span>" +
+        '<button type="button" data-inc="' + esc(i.id) + '" aria-label="Больше">+</button>' +
         "</div>" +
         '<div class="cart-sum">' + fmt(i.price * i.qty) + "</div>" +
-        '<button class="cart-remove" type="button" data-remove="' + i.id + '" aria-label="Удалить">×</button>' +
+        '<button class="cart-remove" type="button" data-remove="' + esc(i.id) + '" aria-label="Удалить">×</button>' +
         "</div>"
       );
     }).join("");
