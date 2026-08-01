@@ -16,8 +16,10 @@ import (
 	"github.com/pressly/goose/v3"
 
 	"readyice/db"
+	"readyice/internal/mail"
 	"readyice/internal/store"
 	"readyice/internal/web"
+	"readyice/internal/worker"
 )
 
 // Настройки пула соединений к Postgres.
@@ -81,8 +83,10 @@ func main() {
 		log.Fatal("миграции: ", err)
 	}
 
+	st := store.New(conn)
+
 	// Все маршруты (API + статика site_1) собираются в пакете web.
-	handler := web.New(store.New(conn), "site_1")
+	handler := web.New(st, "site_1")
 
 	srv := &http.Server{
 		Addr:              addr,
@@ -98,6 +102,15 @@ func main() {
 	// SIGTERM. Ловим оба: ctx закроется, когда придёт любой из них.
 	ctx, stopSignals := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stopSignals()
+
+	// Фоновый воркер: письма из очереди и дела по расписанию. Он в том же
+	// процессе, поэтому останавливается тем же сигналом, что и сервер.
+	bg := worker.New(st, sender(), env("SITE_URL", "http://localhost"+addr))
+	workerStopped := make(chan struct{})
+	go func() {
+		defer close(workerStopped)
+		bg.Run(ctx)
+	}()
 
 	// Сервер слушает в отдельной горутине, а main ждёт сигнала остановки.
 	serverFailed := make(chan error, 1)
@@ -125,7 +138,39 @@ func main() {
 	if err := srv.Shutdown(shutdownCtx); err != nil {
 		log.Print("не все запросы успели завершиться: ", err)
 	}
+
+	// Ждём воркер: он мог быть в середине отправки письма. Не дождались —
+	// не беда, задача вернётся в очередь сама (аренда в outbox), но
+	// подождать честнее, чем оборвать на полуслове.
+	select {
+	case <-workerStopped:
+	case <-shutdownCtx.Done():
+		log.Print("воркер не успел завершить задачу — она вернётся в очередь")
+	}
 	log.Print("сервер остановлен")
+}
+
+// sender выбирает, как отправлять письма. Без переменной SMTP_ADDR они
+// уходят в лог: локально почтовых доступов нет, а проверять очередь,
+// шаблоны и повторы нужно уже сейчас.
+//
+// Настройки берём из окружения, а не из файла в репозитории: пароль
+// от почтового ящика не должен попадать в git.
+func sender() mail.Sender {
+	addr := os.Getenv("SMTP_ADDR")
+	if addr == "" {
+		log.Print("SMTP не настроен — письма пишутся в лог (SMTP_ADDR пуста)")
+		return mail.LogSender{}
+	}
+	from := env("MAIL_FROM", os.Getenv("SMTP_USER"))
+	log.Printf("почта: отправляем через %s от имени %s", addr, from)
+	return mail.SMTPSender{
+		Addr: addr,
+		User: os.Getenv("SMTP_USER"),
+		Pass: os.Getenv("SMTP_PASS"),
+		From: from,
+		Name: env("MAIL_FROM_NAME", "Ready. Matcha Ice"),
+	}
 }
 
 // env возвращает переменную окружения или значение по умолчанию.

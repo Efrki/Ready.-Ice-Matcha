@@ -123,6 +123,14 @@ func (s *Store) CreateOrder(ctx context.Context, o NewOrder) (CreatedOrder, erro
 		return CreatedOrder{}, err
 	}
 
+	// Письмо-подтверждение ставим в очередь здесь же, в транзакции заказа.
+	// Не отправляем прямо сейчас: SMTP отвечает секунды, а покупатель
+	// в это время смотрит на крутилку. Подробности — в миграции 00006.
+	if err := enqueueOutbox(ctx, tx, TopicOrderCreated,
+		OrderCreatedPayload{OrderID: id}); err != nil {
+		return CreatedOrder{}, err
+	}
+
 	if err := tx.Commit(); err != nil {
 		return CreatedOrder{}, err
 	}
@@ -208,6 +216,65 @@ func (s *Store) SetOrderStatus(ctx context.Context, orderID int64, to string, ac
 		return err
 	}
 	return tx.Commit()
+}
+
+// CancelStaleUnpaidOrders отменяет заказы, зависшие в ожидании оплаты,
+// и возвращает число отменённых.
+//
+// Зачем: товар списывается со склада в момент оформления. Если человек
+// нажал «оплатить» и закрыл вкладку, банки остаются зарезервированными
+// под заказ, которого не будет, — и склад врёт в меньшую сторону.
+//
+// Отменяем не UPDATE-ом, а через SetOrderStatus: там и проверка перехода,
+// и возврат товара на склад, и запись в историю с actor = system.
+// Дублировать это здесь — верный способ однажды разойтись.
+//
+// Пока онлайн-оплаты нет, заказы создаются сразу в new («при получении»)
+// и эта задача не находит ничего. Так и задумано: она включится в тот
+// день, когда появится ЮKassa, и не потребует о себе вспоминать.
+func (s *Store) CancelStaleUnpaidOrders(ctx context.Context, olderThan time.Duration) (int, error) {
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT id FROM orders
+		WHERE status = $1 AND created_at < now() - $2::interval
+		ORDER BY id`, StatusAwaitingPayment, olderThan.String())
+	if err != nil {
+		return 0, err
+	}
+	// Сначала собираем номера и закрываем rows: держать курсор открытым,
+	// пока в цикле идут другие запросы, — способ занять весь пул соединений.
+	ids := []int64{}
+	for rows.Next() {
+		var id int64
+		if err := rows.Scan(&id); err != nil {
+			rows.Close()
+			return 0, err
+		}
+		ids = append(ids, id)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return 0, err
+	}
+
+	done := 0
+	for _, id := range ids {
+		err := s.SetOrderStatus(ctx, id, StatusCancelled,
+			Actor{Kind: ActorSystem}, "не оплачен вовремя")
+		// Заказ мог уйти из ожидания оплаты, пока мы читали список, —
+		// это не ошибка, просто пропускаем его.
+		if errors.Is(err, ErrNotFound) {
+			continue
+		}
+		var bad ErrBadTransition
+		if errors.As(err, &bad) {
+			continue
+		}
+		if err != nil {
+			return done, err
+		}
+		done++
+	}
+	return done, nil
 }
 
 func insertOrderEvent(ctx context.Context, tx *sql.Tx, orderID int64, from, to string, actor Actor, note string) error {
