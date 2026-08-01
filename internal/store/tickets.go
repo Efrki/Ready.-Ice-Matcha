@@ -160,6 +160,16 @@ func (s *Store) AddTicketMessage(ctx context.Context, ticketID, authorID int64, 
 	if err != nil {
 		return err
 	}
+
+	// Клиенту сообщаем, что ему ответили: в личный кабинет он сам
+	// не заглядывает. Внутренние заметки, понятно, не рассылаем,
+	// а на сообщения самого клиента письмо ему же не нужно.
+	if fromStaff && !internal {
+		if err := enqueueOutbox(ctx, tx, TopicTicketReplied,
+			TicketRepliedPayload{TicketID: ticketID}); err != nil {
+			return err
+		}
+	}
 	return tx.Commit()
 }
 
@@ -292,6 +302,65 @@ func (s *Store) SetTicketStatus(ctx context.Context, ticketID int64, status stri
 		return ErrNotFound
 	}
 	return nil
+}
+
+// AutoCloseResolvedTickets замораживает решённые обращения, в которых
+// после решения никто ничего не написал, и возвращает их число.
+//
+// Без этого «решён» живёт вечно и вся разница с «закрыт» держится
+// на дисциплине сотрудника: закрыть руками каждый тикет никто не будет.
+// А разница настоящая — в закрытый клиент писать уже не может.
+//
+// Молчание считаем по updated_at: любое действие с обращением его
+// поднимает — этим занимается триггер set_updated_at из миграции 00001,
+// поэтому в UPDATE его можно не писать.
+//
+// Обратная сторона того же триггера: обойти его нельзя, и автозакрытие
+// тоже поднимет updated_at. Очередь «все» сортируется по нему, так что
+// закрытый ботом тикет всплывёт наверх, будто с ним кто-то работал.
+// Мешать это начнёт только вместе с постраничной выдачей — тогда
+// и появится отдельная колонка под «последнюю активность человека».
+func (s *Store) AutoCloseResolvedTickets(ctx context.Context, silentFor time.Duration) (int64, error) {
+	res, err := s.db.ExecContext(ctx, `
+		UPDATE tickets
+		SET status = 'closed', closed_at = now()
+		WHERE status = 'resolved' AND updated_at < now() - $1::interval`,
+		silentFor.String())
+	if err != nil {
+		return 0, err
+	}
+	n, _ := res.RowsAffected()
+	return n, nil
+}
+
+// TicketNotice — всё, что нужно письму об ответе поддержки.
+type TicketNotice struct {
+	ID            int64
+	Subject       string
+	CustomerName  string
+	CustomerEmail string
+	LastMessage   string
+}
+
+// TicketNoticeByID собирает данные для письма клиенту: тему, его имя
+// и последний публичный ответ. Внутренние заметки в письмо не попадают —
+// фильтр стоит в SQL, как и везде, где они рядом с клиентом.
+func (s *Store) TicketNoticeByID(ctx context.Context, ticketID int64) (TicketNotice, error) {
+	var n TicketNotice
+	err := s.db.QueryRowContext(ctx, `
+		SELECT t.id, t.subject, c.name, c.email,
+		       coalesce((SELECT m.body FROM ticket_messages m
+		                 WHERE m.ticket_id = t.id AND NOT m.is_internal
+		                 ORDER BY m.created_at DESC, m.id DESC
+		                 LIMIT 1), '')
+		FROM tickets t
+		JOIN users c ON c.id = t.customer_id
+		WHERE t.id = $1`, ticketID).
+		Scan(&n.ID, &n.Subject, &n.CustomerName, &n.CustomerEmail, &n.LastMessage)
+	if errors.Is(err, sql.ErrNoRows) {
+		return TicketNotice{}, ErrNotFound
+	}
+	return n, err
 }
 
 // OrderBelongsTo проверяет, что заказ принадлежит пользователю:

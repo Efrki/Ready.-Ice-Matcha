@@ -84,6 +84,15 @@ func (s *Store) CreateStaffInvite(ctx context.Context, email, role string, creat
 	if err != nil {
 		return "", err
 	}
+
+	// Письмо со ссылкой — задачей в той же транзакции. Открытый токен
+	// приходится положить в задачу: в staff_invites лежит только хэш,
+	// и восстановить ссылку позже нельзя. Из очереди он пропадает сразу
+	// после отправки — см. MarkOutboxSent.
+	if err := enqueueOutbox(ctx, tx, TopicStaffInvited,
+		StaffInvitedPayload{Email: email, Role: role, Token: token}); err != nil {
+		return "", err
+	}
 	return token, tx.Commit()
 }
 
