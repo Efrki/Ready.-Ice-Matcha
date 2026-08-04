@@ -12,6 +12,74 @@
     });
   }
 
+  /* ---------- Переключатель линейки: матча / кофе-матча ----------
+     Цвета переключает CSS через html[data-line]. Здесь — только фото,
+     видео, состояние кнопок и запоминание выбора. Сам атрибут ставится
+     инлайн-скриптом в <head>, чтобы страница не мигала зелёным. */
+  var LINE_KEY = "readyice1_line";
+  var reduceMotion =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function getLine() {
+    try {
+      return localStorage.getItem(LINE_KEY) === "coffee" ? "coffee" : "matcha";
+    } catch (e) {
+      return "matcha";
+    }
+  }
+
+  function applyLine(line) {
+    document.documentElement.setAttribute("data-line", line);
+
+    document.querySelectorAll("[data-line-img]").forEach(function (img) {
+      var src = img.getAttribute("data-src-" + line);
+      var alt = img.getAttribute("data-alt-" + line);
+      if (src) img.setAttribute("src", src);
+      if (alt) img.setAttribute("alt", alt);
+    });
+
+    document.querySelectorAll("[data-line-set]").forEach(function (btn) {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-line-set") === line ? "true" : "false");
+    });
+
+    document.querySelectorAll("[data-line-video]").forEach(function (video) {
+      var poster = video.getAttribute("data-poster-" + line);
+      if (poster) video.setAttribute("poster", poster);
+      /* При reduced motion видео не грузим вообще — остаётся статичный постер. */
+      if (reduceMotion) return;
+      /* Если ролика для линейки нет, откатываемся на матчу; если нет и его —
+         остаётся постер, консоль чистая. */
+      var src = video.getAttribute("data-src-" + line) || video.getAttribute("data-src-matcha");
+      if (!src || video.getAttribute("src") === src) return;
+      video.setAttribute("src", src);
+      var playing = video.play();
+      if (playing && playing.catch) playing.catch(function () {});
+    });
+  }
+
+  applyLine(getLine());
+
+  document.querySelectorAll("[data-line-set]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var line = btn.getAttribute("data-line-set");
+      try { localStorage.setItem(LINE_KEY, line); } catch (e) {}
+      applyLine(line);
+    });
+  });
+
+  /* ---------- Шапка: «Войти» превращается в имя вошедшего ---------- */
+  fetch("/api/me")
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (user) {
+      if (!user) return;
+      document.querySelectorAll('.nav-actions a[href="register.html"]').forEach(function (a) {
+        a.textContent = user.name;
+        a.setAttribute("href", "account.html");
+        a.setAttribute("title", "Личный кабинет");
+      });
+    })
+    .catch(function () {}); /* открыто как file:// или сервер лёг — остаётся «Войти» */
+
   /* ---------- Демо-формы ---------- */
   document.querySelectorAll("form[data-demo]").forEach(function (form) {
     form.addEventListener("submit", function (e) {
@@ -83,13 +151,26 @@
   }
 
   /* ---------- Корзина (демо, localStorage) ---------- */
-  var CART_KEY = "readyice1_cart";
+  /* v2 — линейка сменилась с трёх зелёных SKU на «Матча / Кофе-матча»;
+     старые корзины с classic/premium/latte просто игнорируются. */
+  var CART_KEY = "readyice1_cart_v2";
   function getCart() {
     try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch (e) { return []; }
+  }
+  /* Корзина лежит в localStorage, то есть её содержимое — не наши данные,
+     а то, что лежит в браузере посетителя. Подставлять это в HTML без
+     экранирования нельзя, даже если положили туда мы сами: так же
+     экранирует каталог и личный кабинет. */
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
   }
   function saveCart(cart) {
     localStorage.setItem(CART_KEY, JSON.stringify(cart));
     renderBadge();
+    /* js/cart.js слушает это событие и пересчитывает доставку и итог */
+    document.dispatchEvent(new Event("cart:changed"));
   }
   function renderBadge() {
     var count = getCart().reduce(function (s, i) { return s + i.qty; }, 0);
@@ -99,26 +180,28 @@
   }
   renderBadge();
 
-  document.querySelectorAll("[data-add]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var cart = getCart();
-      var id = btn.getAttribute("data-id");
-      var item = null;
-      for (var i = 0; i < cart.length; i++) if (cart[i].id === id) item = cart[i];
-      if (item) item.qty += 1;
-      else cart.push({
-        id: id,
-        name: btn.getAttribute("data-name"),
-        price: +btn.getAttribute("data-price"),
-        img: btn.getAttribute("data-img") || "",
-        qty: 1
-      });
-      saveCart(cart);
-      var old = btn.textContent;
-      btn.textContent = "Добавлено ✓";
-      btn.disabled = true;
-      setTimeout(function () { btn.textContent = old; btn.disabled = false; }, 1100);
+  /* Делегирование на документ: карточки каталога рендерятся из API уже
+     после загрузки страницы, слушать сами кнопки было бы поздно. */
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-add]");
+    if (!btn) return;
+    var cart = getCart();
+    var id = btn.getAttribute("data-id");
+    var item = null;
+    for (var i = 0; i < cart.length; i++) if (cart[i].id === id) item = cart[i];
+    if (item) item.qty += 1;
+    else cart.push({
+      id: id,
+      name: btn.getAttribute("data-name"),
+      price: +btn.getAttribute("data-price"),
+      img: btn.getAttribute("data-img") || "",
+      qty: 1
     });
+    saveCart(cart);
+    var old = btn.textContent;
+    btn.textContent = "Добавлено ✓";
+    btn.disabled = true;
+    setTimeout(function () { btn.textContent = old; btn.disabled = false; }, 1100);
   });
 
   /* Страница корзины */
@@ -138,31 +221,31 @@
     }
     var total = 0;
     var rows = cart.map(function (i) {
+      /* Числа из localStorage тоже приводим: испорченная запись должна
+         дать 0, а не «NaN ₽» во всей корзине. Итог всё равно считает
+         сервер по своему каталогу. */
+      i.price = +i.price || 0;
+      i.qty = +i.qty || 0;
       total += i.price * i.qty;
       return (
         '<div class="cart-row">' +
-        (i.img ? '<img class="cart-thumb" src="' + i.img + '" alt="' + i.name + '" />' : "") +
-        '<div class="cart-name"><b>' + i.name + "</b><br /><small>" + fmt(i.price) + " / уп.</small></div>" +
+        (i.img ? '<img class="cart-thumb" src="' + esc(i.img) + '" alt="' + esc(i.name) + '" />' : "") +
+        '<div class="cart-name"><b>' + esc(i.name) + "</b><br /><small>" + fmt(i.price) + " / уп.</small></div>" +
         '<div class="cart-qty">' +
-        '<button type="button" data-dec="' + i.id + '" aria-label="Меньше">−</button>' +
-        "<span>" + i.qty + "</span>" +
-        '<button type="button" data-inc="' + i.id + '" aria-label="Больше">+</button>' +
+        '<button type="button" data-dec="' + esc(i.id) + '" aria-label="Меньше">−</button>' +
+        "<span>" + (+i.qty || 0) + "</span>" +
+        '<button type="button" data-inc="' + esc(i.id) + '" aria-label="Больше">+</button>' +
         "</div>" +
         '<div class="cart-sum">' + fmt(i.price * i.qty) + "</div>" +
-        '<button class="cart-remove" type="button" data-remove="' + i.id + '" aria-label="Удалить">×</button>' +
+        '<button class="cart-remove" type="button" data-remove="' + esc(i.id) + '" aria-label="Удалить">×</button>' +
         "</div>"
       );
     }).join("");
+    /* Оформление (контакты, доставка, оферта) — в форме [data-checkout-form]
+       на cart.html, ею управляет js/cart.js. Здесь только список. */
     cartRoot.innerHTML =
       '<div class="cart-list">' + rows + "</div>" +
-      '<div class="cart-total"><span>Итого</span><span class="cart-total-sum">' + fmt(total) + "</span></div>" +
-      '<label class="consent consent--dark"><input type="checkbox" data-cart-consent />' +
-      '<span>Я принимаю условия <a href="offer.html">публичной оферты</a> и <a href="returns.html">правил возврата</a>.</span></label>' +
-      '<div class="cart-actions">' +
-      '<button class="btn btn--primary" type="button" data-checkout>Оформить заказ</button>' +
-      '<a class="btn btn--ghost" href="catalog.html">Продолжить покупки</a>' +
-      "</div>" +
-      '<div class="form-note" role="status" data-cart-note style="color:var(--mocha)"></div>';
+      '<div class="cart-total"><span>Товары</span><span class="cart-total-sum">' + fmt(total) + "</span></div>";
   }
   if (cartRoot) {
     renderCartPage();
@@ -184,21 +267,13 @@
       } else if (t.hasAttribute("data-remove")) {
         cart = cart.filter(function (i) { return i.id !== t.getAttribute("data-remove"); });
         saveCart(cart); renderCartPage();
-      } else if (t.hasAttribute("data-checkout")) {
-        var note = cartRoot.querySelector("[data-cart-note]");
-        var consent = cartRoot.querySelector("[data-cart-consent]");
-        if (!consent.checked) {
-          note.textContent = "Отметьте согласие с офертой и правилами возврата.";
-          note.classList.remove("ok");
-          return;
-        }
-        saveCart([]);
-        renderCartPage();
-        var done = document.querySelector("[data-cart-done]");
-        if (done) done.hidden = false;
       }
     });
   }
+
+  /* Маленький мостик для js/cart.js: очистить корзину и перерисовать
+     страницу после успешного оформления заказа. */
+  window.readyCart = { save: saveCart, renderPage: renderCartPage };
 
   /* ---------- Cookie-баннер ---------- */
   var cookie = document.querySelector(".cookie");

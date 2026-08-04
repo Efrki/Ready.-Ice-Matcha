@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Вход и регистрация — Ready. Matcha Ice</title>
+  <!-- Выбранная линейка проставляется до отрисовки, иначе страница мигнёт зелёным -->
+  <script>try{document.documentElement.setAttribute("data-line",localStorage.getItem("readyice1_line")==="coffee"?"coffee":"matcha")}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <div class="demo-strip">Демонстрационный прототип · Формы не отправляют данные · Оплата не подключена</div>
-
   <header class="site-header">
     <div class="wrap nav">
       <a class="brand" href="index.html">Ready<span>.</span></a>
@@ -41,25 +41,25 @@
     <div class="wrap auth-grid" style="max-width:980px;">
       <div class="contact-card">
         <h3>Вход</h3>
-        <form class="form-grid" data-demo novalidate>
-          <input type="email" placeholder="E-mail" required />
-          <input type="password" placeholder="Пароль" required />
+        <form class="form-grid" data-login>
+          <input type="email" name="email" placeholder="E-mail" autocomplete="email" required />
+          <input type="password" name="password" placeholder="Пароль" autocomplete="current-password" required />
           <button class="btn btn--primary" type="submit">Войти</button>
-          <div class="form-note" role="status" style="color:var(--matcha)"></div>
+          <div class="form-note" role="status"></div>
         </form>
       </div>
       <div class="contact-card">
         <h3>Регистрация</h3>
-        <form class="form-grid" data-demo novalidate>
-          <input type="text" placeholder="Ваше имя" required />
-          <input type="email" placeholder="E-mail" required />
-          <input type="password" placeholder="Придумайте пароль" required />
+        <form class="form-grid" data-register>
+          <input type="text" name="name" placeholder="Ваше имя" autocomplete="name" required />
+          <input type="email" name="email" placeholder="E-mail" autocomplete="email" required />
+          <input type="password" name="password" placeholder="Придумайте пароль (от 8 символов)" autocomplete="new-password" minlength="8" required />
           <label class="consent consent--dark">
-            <input type="checkbox" required />
+            <input type="checkbox" name="consent" required />
             <span>Я даю <a href="privacy.html">согласие на обработку персональных данных</a> и принимаю политику конфиденциальности.</span>
           </label>
           <button class="btn btn--primary" type="submit">Создать аккаунт</button>
-          <div class="form-note" role="status" style="color:var(--matcha)"></div>
+          <div class="form-note" role="status"></div>
         </form>
       </div>
     </div>
@@ -78,5 +78,6 @@
   </footer>
 
   <script src="js/main.js"></script>
+  <script src="js/auth.js"></script>
 </body>
 </html>

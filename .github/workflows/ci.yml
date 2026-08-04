@@ -1,0 +1,69 @@
+# Проверки, которые раньше гонялись руками перед каждым коммитом.
+# Гоняются на пуш в main/develop и на любой pull request в них.
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+# Если запушить несколько раз подряд, старые запуски по этой же ветке
+# отменяются — нет смысла ждать проверку кода, который уже переписан.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  go:
+    name: Go
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          # Версию берём из go.mod, чтобы не держать её в двух местах.
+          go-version-file: go.mod
+          # Кэш модулей и сборки — иначе каждый запуск качает зависимости заново.
+          cache: true
+
+      # gofmt ничего не выводит, когда всё выровнено. Если вывод непустой —
+      # значит файлы не отформатированы, показываем их и падаем.
+      - name: gofmt
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "Эти файлы не отформатированы, прогони 'gofmt -w .':"
+            echo "$unformatted"
+            gofmt -d .
+            exit 1
+          fi
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: go build
+        run: go build ./...
+
+      # -race ловит гонки между горутинами (воркер, рейт-лимитер),
+      # обычный 'go test' их не видит.
+      - name: go test
+        run: go test -race ./...
+
+  js:
+    name: JS
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # node --check разбирает файл и падает на синтаксической ошибке,
+      # но не выполняет его. Дешёвая замена линтеру: опечатку поймает.
+      - name: Проверка синтаксиса
+        run: |
+          find site_1/js site_2 internal/web/panel -name '*.js' -print0 \
+            | xargs -0 -r -n1 node --check
