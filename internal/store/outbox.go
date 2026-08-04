@@ -24,8 +24,12 @@ const (
 // из базы: письмо уйдёт с актуальным содержимым, а не с копией,
 // снятой в момент постановки задачи.
 type (
-	OrderCreatedPayload  struct{ OrderID int64 `json:"order_id"` }
-	TicketRepliedPayload struct{ TicketID int64 `json:"ticket_id"` }
+	OrderCreatedPayload struct {
+		OrderID int64 `json:"order_id"`
+	}
+	TicketRepliedPayload struct {
+		TicketID int64 `json:"ticket_id"`
+	}
 
 	// StaffInvitedPayload — исключение из правила выше: токен приглашения
 	// в базе хранится только хэшем, восстановить его позже невозможно,
